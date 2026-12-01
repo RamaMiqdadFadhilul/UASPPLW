@@ -1,3 +1,5 @@
+# Setup
+
 # 1. Clone repository
 git clone https://github.com/RamaMiqdadFadhilul/UASPPLW.git
 cd uaspplw
@@ -18,3 +20,18 @@ php artisan storage:link
 
 # 5. Jalankan server development (Laravel)
 php artisan serve
+
+
+# mulai pengerjaan
+git main
+git pull origin main
+
+git switch -c nama-branch
+
+buat ngecek
+git branch
+
+# ketika udah selesai kodong
+git add .
+git commit -m "deskripsi pekerjaan kalian"
+git push origin nama branch kalian
