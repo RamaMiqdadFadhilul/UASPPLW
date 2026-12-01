@@ -9,12 +9,12 @@ composer install
 cp .env.example .env
 php artisan key:generate
 
-# 4. Atur koneksi PostgreSQL, SMTP email, dan (opsional) Google OAuth di .env:
-#    DB_CONNECTION=pgsql, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+# 4. Atur koneksi PostgreSQL di.env:
+DB_CONNECTION=pgsql, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
 
-#    Lalu jalankan migrasi, seeder, dan symlink storage:
+# 5. migrasi, seeder, dan symlink storage:
 php artisan migrate --seed
 php artisan storage:link
 
 # 5. Jalankan server development (Laravel)
-# php artisan serve
+php artisan serve
