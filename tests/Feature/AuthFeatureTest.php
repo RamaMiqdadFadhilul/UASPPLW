@@ -192,7 +192,7 @@ class AuthFeatureTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('dashboard'))
-            ->assertRedirect('/');
+            ->assertForbidden();
     }
 
     public function test_worker_cannot_access_admin_dashboard(): void
@@ -201,7 +201,7 @@ class AuthFeatureTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('dashboard'))
-            ->assertRedirect('/');
+           ->assertForbidden();
     }
 
     public function test_inactive_user_cannot_access_dashboard(): void

@@ -240,4 +240,96 @@ class RoleCrudTest extends TestCase
         $this->get(route('roles.index'))
             ->assertRedirect(route('login'));
     }
+        public function test_admin_can_search_role_by_name(): void
+    {
+        $response = $this->actingAs($this->admin)
+            ->get(route('roles.index', [
+                'search' => 'PELANGGAN',
+            ]))
+            ->assertOk();
+
+        $roles = $response->viewData('roles');
+
+        $this->assertSame(1, $roles->total());
+
+        $this->assertSame(
+            'pelanggan',
+            $roles->first()->nama_role
+        );
+    }
+
+    public function test_admin_can_search_role_by_description(): void
+    {
+        Role::create([
+            'nama_role' => 'supervisor',
+            'deskripsi' => 'Pengawas operasional',
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->get(route('roles.index', [
+                'search' => 'operasional',
+            ]))
+            ->assertOk();
+
+        $roles = $response->viewData('roles');
+
+        $this->assertSame(1, $roles->total());
+
+        $this->assertSame(
+            'supervisor',
+            $roles->first()->nama_role
+        );
+    }
+
+    public function test_search_returns_empty_result(): void
+    {
+        $response = $this->actingAs($this->admin)
+            ->get(route('roles.index', [
+                'search' => 'role-tidak-tersedia',
+            ]))
+            ->assertOk()
+            ->assertSee('Tidak ada role yang sesuai');
+
+        $roles = $response->viewData('roles');
+
+        $this->assertSame(0, $roles->total());
+    }
+
+    public function test_role_search_supports_pagination(): void
+    {
+        for ($i = 1; $i <= 12; $i++) {
+            Role::create([
+                'nama_role' => 'operasional-' . $i,
+                'deskripsi' => 'Role operasional',
+            ]);
+        }
+
+        $response = $this->actingAs($this->admin)
+            ->get(route('roles.index', [
+                'search' => 'operasional',
+            ]))
+            ->assertOk();
+
+        $roles = $response->viewData('roles');
+
+        $this->assertSame(12, $roles->total());
+        $this->assertSame(10, $roles->perPage());
+        $this->assertCount(10, $roles->items());
+
+        $this->assertStringContainsString(
+            'search=operasional',
+            $roles->nextPageUrl()
+        );
+
+        $secondPage = $this->actingAs($this->admin)
+            ->get(route('roles.index', [
+                'search' => 'operasional',
+                'page' => 2,
+            ]))
+            ->assertOk()
+            ->viewData('roles');
+
+        $this->assertSame(2, $secondPage->currentPage());
+        $this->assertCount(2, $secondPage->items());
+    }
 }

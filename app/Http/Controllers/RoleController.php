@@ -10,12 +10,27 @@ use Illuminate\Database\QueryException;
 
 class RoleController extends Controller
 {
-    public function index()
-    {
-        $roles = Role::orderBy('id')->paginate(10);
+    public function index(Request $request)
+{
+    $validated = $request->validate([
+        'search' => 'nullable|string|max:255',
+    ]);
 
-        return view('roles.index', compact('roles'));
-    }
+    $search = trim($validated['search'] ?? '');
+
+    $roles = Role::query()
+        ->when($search !== '', function ($query) use ($search) {
+            $query->where(function ($query) use ($search) {
+                $query->whereLike('nama_role', "%{$search}%")
+                    ->orWhereLike('deskripsi', "%{$search}%");
+            });
+        })
+        ->orderBy('id')
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('roles.index', compact('roles', 'search'));
+}
 
     public function create()
     {

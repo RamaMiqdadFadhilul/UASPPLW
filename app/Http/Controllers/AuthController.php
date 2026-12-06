@@ -70,19 +70,18 @@ class AuthController extends Controller
     }
 
     public function dashboard(Request $request)
-    {
-        $user = $request->user();
+{
+    $user = $request->user();
 
-        abort_unless($user->is_active, 403);
+    abort_unless($user->is_active, 403);
 
-        $roleName = $this->getRoleName($user);
+    abort_unless(
+        $this->getRoleName($user) === 'admin',
+        403
+    );
 
-        return match ($roleName) {
-            'admin' => view('dashboard'),
-            'pelanggan', 'petugas' => redirect('/'),
-            default => abort(403),
-        };
-    }
+    return view('dashboard');
+}
 
     public function logout(Request $request)
     {
