@@ -14,13 +14,20 @@
                         <p>Dashboard</p>
                     </a>
                 </li>
-                    <li class="nav-item">
-                        <a href="/kategori-layanan"
-                        class="nav-link {{ request()->is('kategori-layanan*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-tags"></i>
-                            <p>Kategori Layanan</p>
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/kategori-layanan"
+                    class="nav-link {{ request()->is('kategori-layanan*') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-tags"></i>
+                        <p>Kategori Layanan</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/layanan"
+                    class="nav-link {{ request()->is('layanan*') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-brush"></i>
+                        <p>Layanan</p>
+                    </a>
+                </li>
             </ul>
         </nav>
     </div>
