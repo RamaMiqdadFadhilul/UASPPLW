@@ -1,7 +1,17 @@
 
-@extends('jenis_properti.layout')
+@extends('layouts.app')
+
+@section('title', 'Tambah Jenis Properti')
 
 @section('content')
+
+@if($errors->any())
+    <div class="alert alert-danger">
+        @foreach($errors->all() as $error)
+            <div>{{ $error }}</div>
+        @endforeach
+    </div>
+@endif
 
 <div class="card">
     <div class="card-header">

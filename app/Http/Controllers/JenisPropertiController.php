@@ -7,9 +7,15 @@ use Illuminate\Http\Request;
 
 class JenisPropertiController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $jenisProperti = JenisProperti::orderBy('id')->paginate(10);
+        $jenisProperti = JenisProperti::query()
+            ->when($request->q, function ($query, $cari) {
+                $query->where('nama_jenis', 'ilike', "%{$cari}%");
+            })
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('jenis_properti.index', compact('jenisProperti'));
     }
