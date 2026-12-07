@@ -4,10 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class RoleCrudTest extends TestCase
@@ -21,19 +18,13 @@ class RoleCrudTest extends TestCase
         // Pastikan pengujian tidak menggunakan database utama.
         $this->assertSame('testing', app()->environment());
         $this->assertSame('sqlite', config('database.default'));
+
         $this->assertSame(
             ':memory:',
             DB::connection()->getDatabaseName()
         );
 
         $this->artisan('migrate')->assertExitCode(0);
-
-        // Simulasi struktur User milik Rama.
-        if (!Schema::hasColumn('users', 'role_id')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->unsignedBigInteger('role_id')->nullable();
-            });
-        }
 
         // Membuat role inti untuk pengujian.
         $adminRole = Role::create([
@@ -51,17 +42,11 @@ class RoleCrudTest extends TestCase
             'deskripsi' => 'Pelaksana pekerjaan',
         ]);
 
-        // Membuat akun admin simulasi.
-        $this->admin = User::factory()->create();
-
-        $this->admin->forceFill([
+        // Membuat akun admin pengujian.
+        $this->admin = User::factory()->create([
             'role_id' => $adminRole->id,
-        ])->save();
-
-        // Simulasi Gate RBAC milik Zayyan.
-        Gate::define('manage-roles', function (User $user) use ($adminRole) {
-            return (int) $user->role_id === (int) $adminRole->id;
-        });
+            'is_active' => true,
+        ]);
     }
 
     public function test_admin_can_view_roles(): void
@@ -204,11 +189,10 @@ class RoleCrudTest extends TestCase
             'nama_role' => 'supervisor',
         ]);
 
-        $user = User::factory()->create();
-
-        $user->forceFill([
+        User::factory()->create([
             'role_id' => $role->id,
-        ])->save();
+            'is_active' => true,
+        ]);
 
         $this->actingAs($this->admin)
             ->delete(route('roles.destroy', $role))
@@ -224,11 +208,10 @@ class RoleCrudTest extends TestCase
         $role = Role::where('nama_role', 'pelanggan')
             ->firstOrFail();
 
-        $user = User::factory()->create();
-
-        $user->forceFill([
+        $user = User::factory()->create([
             'role_id' => $role->id,
-        ])->save();
+            'is_active' => true,
+        ]);
 
         $this->actingAs($user)
             ->get(route('roles.index'))
@@ -240,7 +223,8 @@ class RoleCrudTest extends TestCase
         $this->get(route('roles.index'))
             ->assertRedirect(route('login'));
     }
-        public function test_admin_can_search_role_by_name(): void
+
+    public function test_admin_can_search_role_by_name(): void
     {
         $response = $this->actingAs($this->admin)
             ->get(route('roles.index', [
@@ -331,5 +315,28 @@ class RoleCrudTest extends TestCase
 
         $this->assertSame(2, $secondPage->currentPage());
         $this->assertCount(2, $secondPage->items());
+    }
+
+    public function test_inactive_admin_cannot_access_roles(): void
+    {
+        $this->admin->forceFill([
+            'is_active' => false,
+        ])->save();
+
+        $this->actingAs($this->admin)
+            ->get(route('roles.index'))
+            ->assertForbidden();
+    }
+
+    public function test_user_without_role_cannot_access_roles(): void
+    {
+        $user = User::factory()->create([
+            'role_id' => null,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('roles.index'))
+            ->assertForbidden();
     }
 }
