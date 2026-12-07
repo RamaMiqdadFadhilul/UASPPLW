@@ -37,3 +37,9 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+    Route::middleware(['auth', 'can:manage-master-data'])->group(function () {
+
+    Route::resource('kategori-layanan', KategoriLayananController::class);
+
+});
