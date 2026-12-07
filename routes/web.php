@@ -1,12 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KategoriLayananController;
+use App\Http\Controllers\JenisPropertiController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-use App\Http\Controllers\JenisPropertiController;
+Route::get('/dashboard', fn () => view('dashboard'));
+
+Route::resource('kategori-layanan', KategoriLayananController::class);
 
 if (app()->environment('local')) {
     Route::resource('jenis-properti', JenisPropertiController::class)
