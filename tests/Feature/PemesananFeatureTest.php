@@ -58,7 +58,7 @@ class PemesananFeatureTest extends TestCase
 
         Schema::create('jenis_properti', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_jenis');
+            $table->string('nama_jenis', 100);
             $table->text('deskripsi')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
@@ -72,15 +72,22 @@ class PemesananFeatureTest extends TestCase
             $table->timestamps();
         });
 
+        // Mengikuti struktur Master Layanan milik Zavi.
         Schema::create('layanan', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_layanan');
+            $table->id('id_layanan');
+
+            $table->foreignId('id_kategori')
+                ->constrained('kategori_layanan', 'id_kategori');
+
+            $table->string('nama_layanan', 150);
             $table->text('deskripsi')->nullable();
-            $table->decimal('harga', 15, 2);
-            $table->string('satuan');
-            $table->integer('estimasi_durasi_menit');
+            $table->decimal('harga_satuan', 12, 2);
+            $table->string('satuan_harga', 20);
+            $table->unsignedInteger('estimasi_durasi');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
+
+            $table->index('id_kategori');
         });
 
         Schema::create(
@@ -89,7 +96,7 @@ class PemesananFeatureTest extends TestCase
                 $table->id();
 
                 $table->foreignId('layanan_id')
-                    ->constrained('layanan');
+                    ->constrained('layanan', 'id_layanan');
 
                 $table->foreignId('jenis_properti_id')
                     ->constrained('jenis_properti');
@@ -153,23 +160,34 @@ class PemesananFeatureTest extends TestCase
                 'is_active' => true,
             ]);
 
+        // Menggunakan tabel kategori dari migration asli.
+        $kategoriId = DB::table('kategori_layanan')
+            ->insertGetId([
+                'nama_kategori' => 'Cleaning Service',
+                'deskripsi' => 'Kategori layanan testing',
+                'is_active' => true,
+            ], 'id_kategori');
+
+        // Data layanan mengikuti struktur database Zavi.
         $this->layananId = DB::table('layanan')
             ->insertGetId([
+                'id_kategori' => $kategoriId,
                 'nama_layanan' => 'General Cleaning',
-                'harga' => 150000,
-                'satuan' => 'unit',
-                'estimasi_durasi_menit' => 60,
+                'harga_satuan' => 150000,
+                'satuan_harga' => 'per unit',
+                'estimasi_durasi' => 60,
                 'is_active' => true,
-            ]);
+            ], 'id_layanan');
 
         $this->layananKeduaId = DB::table('layanan')
             ->insertGetId([
+                'id_kategori' => $kategoriId,
                 'nama_layanan' => 'Deep Cleaning',
-                'harga' => 250000,
-                'satuan' => 'unit',
-                'estimasi_durasi_menit' => 120,
+                'harga_satuan' => 250000,
+                'satuan_harga' => 'per unit',
+                'estimasi_durasi' => 120,
                 'is_active' => true,
-            ]);
+            ], 'id_layanan');
 
         DB::table('layanan_jenis_properti')->insert([
             [
@@ -358,7 +376,7 @@ class PemesananFeatureTest extends TestCase
     public function test_inactive_service_cannot_be_ordered(): void
     {
         DB::table('layanan')
-            ->where('id', $this->layananId)
+            ->where('id_layanan', $this->layananId)
             ->update([
                 'is_active' => false,
             ]);
@@ -466,13 +484,15 @@ class PemesananFeatureTest extends TestCase
 
         $pemesanan = Pemesanan::firstOrFail();
 
+        // Perubahan harga dan durasi pada master layanan.
         DB::table('layanan')
-            ->where('id', $this->layananId)
+            ->where('id_layanan', $this->layananId)
             ->update([
-                'harga' => 200000,
-                'estimasi_durasi_menit' => 90,
+                'harga_satuan' => 200000,
+                'estimasi_durasi' => 90,
             ]);
 
+        // Snapshot detail pemesanan harus tetap sama.
         $this->assertDatabaseHas('detail_pemesanan', [
             'pemesanan_id' => $pemesanan->id,
             'layanan_id' => $this->layananId,

@@ -93,31 +93,31 @@
 
                         @php
                             $properties = $layananJenisProperti
-                                ->where('layanan_id', $item->id)
+                                ->where('layanan_id', $item->id_layanan)
                                 ->pluck('jenis_properti_id')
                                 ->implode(',');
 
                             $checked = old(
-                                'layanan.' . $item->id . '.layanan_id'
-                            ) == $item->id;
+                                'layanan.' . $item->id_layanan . '.layanan_id'
+                            ) == $item->id_layanan;
                         @endphp
 
                         <div class="border rounded p-3 mb-3 service-item"
                              data-properties="{{ $properties }}"
-                             data-price="{{ $item->harga }}"
-                             data-duration="{{ $item->estimasi_durasi_menit }}">
+                             data-price="{{ $item->harga_satuan }}"
+                             data-duration="{{ $item->estimasi_durasi }}">
 
                             <div class="form-check">
 
                                 <input type="checkbox"
                                        class="form-check-input service-check"
-                                       id="service_{{ $item->id }}"
-                                       name="layanan[{{ $item->id }}][layanan_id]"
-                                       value="{{ $item->id }}"
+                                       id="service_{{ $item->id_layanan }}"
+                                       name="layanan[{{ $item->id_layanan }}][layanan_id]"
+                                       value="{{ $item->id_layanan }}"
                                        @checked($checked)>
 
                                 <label class="form-check-label fw-semibold"
-                                       for="service_{{ $item->id }}">
+                                       for="service_{{ $item->id_layanan }}">
 
                                     {{ $item->nama_layanan }}
 
@@ -135,16 +135,16 @@
 
                                     <span class="text-primary fw-bold">
 
-                                        Rp{{ number_format($item->harga, 2, ',', '.') }}
+                                        Rp{{ number_format($item->harga_satuan, 2, ',', '.') }}
 
                                     </span>
 
-                                    / {{ $item->satuan }}
+                                    / {{ $item->satuan_harga }}
 
                                     <div class="text-muted small">
                                         <i class="bi bi-clock"></i>
 
-                                        {{ $item->estimasi_durasi_menit }}
+                                        {{ $item->estimasi_durasi }}
                                         menit
                                     </div>
 
@@ -153,15 +153,15 @@
                                 <div class="col-md-4">
 
                                     <label class="form-label small"
-                                           for="qty_{{ $item->id }}">
+                                           for="qty_{{ $item->id_layanan }}">
                                         Kuantitas
                                     </label>
 
                                     <input type="number"
-                                           id="qty_{{ $item->id }}"
+                                           id="qty_{{ $item->id_layanan }}"
                                            class="form-control service-qty"
-                                           name="layanan[{{ $item->id }}][kuantitas]"
-                                           value="{{ old('layanan.' . $item->id . '.kuantitas', 1) }}"
+                                           name="layanan[{{ $item->id_layanan }}][kuantitas]"
+                                           value="{{ old('layanan.' . $item->id_layanan . '.kuantitas', 1) }}"
                                            min="1"
                                            max="100"
                                            @disabled(!$checked)>

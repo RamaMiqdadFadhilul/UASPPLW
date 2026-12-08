@@ -135,7 +135,7 @@ public function store(Request $request)
 
             // Mengambil harga dan durasi asli dari database.
             $layanan = DB::table('layanan')
-                ->where('id', $item['layanan_id'])
+                ->where('id_layanan', $item['layanan_id'])
                 ->where('is_active', true)
                 ->first();
 
@@ -148,7 +148,7 @@ public function store(Request $request)
 
             // Memeriksa kesesuaian jenis properti.
             $sesuai = DB::table('layanan_jenis_properti')
-                ->where('layanan_id', $layanan->id)
+                ->where('layanan_id', $layanan->id_layanan)
                 ->where(
                     'jenis_properti_id',
                     $validated['jenis_properti_id']
@@ -167,10 +167,10 @@ public function store(Request $request)
 
             // Nominal dihitung dalam satuan perseratus rupiah.
             $hargaSatuan = (int) round(
-                (float) $layanan->harga * 100
+                (float) $layanan->harga_satuan * 100
             );
 
-            $durasiSatuan = (int) $layanan->estimasi_durasi_menit;
+            $durasiSatuan = (int) $layanan->estimasi_durasi;
 
             if (
                 $hargaSatuan < 0 ||
@@ -191,7 +191,7 @@ public function store(Request $request)
 
             // Menyimpan snapshot setiap layanan.
             $details[] = [
-                'layanan_id' => $layanan->id,
+                'layanan_id' => $layanan->id_layanan,
                 'harga_satuan' => $this->formatNominal($hargaSatuan),
                 'kuantitas' => $kuantitas,
                 'estimasi_durasi_menit' => $durasiSatuan,
@@ -269,7 +269,7 @@ public function store(Request $request)
             ->detailPemesanan()
             ->join(
                 'layanan',
-                'layanan.id',
+                'layanan.id_layanan',
                 '=',
                 'detail_pemesanan.layanan_id'
             )
