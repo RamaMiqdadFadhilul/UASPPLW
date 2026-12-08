@@ -19,7 +19,7 @@ class LayananController extends Controller
             ->when($request->kategori, fn ($query, $id) =>
                 $query->where('id_kategori', $id))
             ->orderBy('nama_layanan')
-            ->paginate(10)
+            ->paginate(25)
             ->withQueryString();
 
         $daftarKategori = KategoriLayanan::orderBy('nama_kategori')->get();
@@ -65,16 +65,16 @@ class LayananController extends Controller
 
     public function destroy($id)
     {
-        $kategori = KategoriLayanan::findOrFail($id);
+        $layanan = Layanan::findOrFail($id);
 
-        if ($kategori->layanan()->exists()) {
-            return redirect()->route('kategori-layanan.index')
-                ->with('error', 'Kategori tidak dapat dihapus karena masih memiliki layanan. Nonaktifkan saja.');
+        try {
+            $layanan->delete();
+        } catch (QueryException $e) {
+            return redirect()->route('layanan.index')
+                ->with('error', 'Layanan tidak dapat dihapus karena sudah dipakai pada pesanan. Nonaktifkan saja.');
         }
 
-        $kategori->delete();
-
-        return redirect()->route('kategori-layanan.index')
-            ->with('success', 'Kategori layanan berhasil dihapus.');
+        return redirect()->route('layanan.index')
+            ->with('success', 'Layanan berhasil dihapus.');
     }
 }

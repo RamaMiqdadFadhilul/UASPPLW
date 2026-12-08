@@ -6,7 +6,7 @@ use App\Models\Layanan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreLayananRequest extends FormRequest
+class updateLayananRequest extends FormRequest
 {
     public function authorize(): bool
     {
