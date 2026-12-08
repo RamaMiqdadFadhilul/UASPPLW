@@ -17,15 +17,45 @@ Route::get('/', function () {
 Route::get('/dashboard', [AuthController::class, 'dashboard'])
     ->middleware('auth')
     ->name('dashboard');
+// Dashboard berdasarkan Role
+Route::middleware('auth')->group(function () {
+
+    Route::get('/home', [
+        AuthController::class,
+        'home'
+    ])->name('dashboard.home');
+
+    Route::get('/dashboard', [
+        AuthController::class,
+        'dashboard'
+    ])->name('dashboard');
+
+    Route::get('/pelanggan/dashboard', [
+        AuthController::class,
+        'pelangganDashboard'
+    ])->middleware('can:make-booking')
+        ->name('pelanggan.dashboard');
+
+    Route::get('/petugas/dashboard', [
+        AuthController::class,
+        'petugasDashboard'
+    ])->middleware('can:perform-service')
+        ->name('petugas.dashboard');
+
+});
 
 // Authentication
 Route::middleware('guest')->group(function () {
 
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
+    Route::get('/login', [
+        AuthController::class,
+        'showLogin'
+    ])->name('login');
 
-    Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1')
+    Route::post('/login', [
+        AuthController::class,
+        'login'
+    ])->middleware('throttle:5,1')
         ->name('login.store');
 
 });
@@ -33,10 +63,17 @@ Route::middleware('guest')->group(function () {
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
+Route::post('/logout', [
+    AuthController::class,
+    'logout'
+])->middleware('auth')
     ->name('logout');
 
 // Master Role
-Route::middleware(['auth', 'can:manage-roles'])->group(function () {
+Route::middleware([
+    'auth',
+    'can:manage-roles'
+])->group(function () {
 
     Route::resource('roles', RoleController::class)
         ->except(['show']);
@@ -45,6 +82,10 @@ Route::middleware(['auth', 'can:manage-roles'])->group(function () {
 
 // Master Data
 Route::middleware(['auth', 'can:manage-master-data'])->group(function () {
+Route::middleware([
+    'auth',
+    'can:manage-master-data'
+])->group(function () {
 
     Route::resource(
         'kategori-layanan',
