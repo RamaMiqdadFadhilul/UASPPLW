@@ -41,6 +41,15 @@
                             <p>Jenis Properti</p>
                         </a>
                     </li>
+                                       @can('manage-roles')
+                        <li class="nav-item">
+                            <a href="{{ route('roles.index') }}"
+                               class="nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
+                                <i class="nav-icon bi bi-shield-lock"></i>
+                                <p>Master Role</p>
+                            </a>
+                        </li>
+                    @endcan
                 @endif
 
             </ul>
