@@ -12,14 +12,19 @@
             <li class="nav-item">
                 <span class="nav-link">{{ Auth::user()?->name ?? 'Tamu' }}</span>
             </li>
-            @if (Route::has('logout'))
-                <li class="nav-item">
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-link nav-link">Keluar</button>
-                    </form>
-                </li>
-            @endif
+            @auth
+    @if (Route::has('logout'))
+        <li class="nav-item">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-link nav-link">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Keluar
+                </button>
+            </form>
+        </li>
+    @endif
+@endauth
         </ul>
     </div>
 </nav>
