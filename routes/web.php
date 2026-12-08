@@ -4,8 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KategoriLayananController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AuthController;
-
 use App\Http\Controllers\JenisPropertiController;
+use App\Http\Controllers\LayananController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -15,13 +15,6 @@ Route::get('/', function () {
 Route::get('/dashboard', [AuthController::class, 'dashboard'])
     ->middleware('auth')
     ->name('dashboard');
-// Master Role
-Route::middleware(['auth', 'can:manage-roles'])->group(function () {
-
-    Route::resource('roles', RoleController::class)
-        ->except(['show']);
-
-});
 
 // Authentication
 Route::middleware('guest')->group(function () {
@@ -38,14 +31,24 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
-use App\Http\Controllers\LayananController;
 
-Route::resource('layanan', LayananController::class);
+// Master Role
+Route::middleware(['auth', 'can:manage-roles'])->group(function () {
 
-Route::resource('kategori-layanan', KategoriLayananController::class);
+    Route::resource('roles', RoleController::class)
+        ->except(['show']);
 
-if (app()->environment('local')) {
+});
+
+// Master Data
+Route::middleware(['auth', 'can:manage-master-data'])->group(function () {
+
+    Route::resource('kategori-layanan', KategoriLayananController::class);
+
+    Route::resource('layanan', LayananController::class);
+
     Route::resource('jenis-properti', JenisPropertiController::class)
         ->parameters(['jenis-properti' => 'jenis_properti'])
         ->except(['show']);
-}
+
+});
