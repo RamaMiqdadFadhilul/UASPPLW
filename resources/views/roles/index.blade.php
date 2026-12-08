@@ -4,31 +4,12 @@
 
 @section('content')
 <div class="card">
-    <div class="card-header">
-        <h3 class="card-title">
-            <i class="bi bi-shield-lock me-2"></i>
-            Daftar Role
-        </h3>
-
-        <div class="card-tools">
-            <a href="{{ route('roles.create') }}"
-               class="btn btn-primary btn-sm">
-                <i class="bi bi-plus-circle me-1"></i>
-                Tambah Role
-            </a>
-        </div>
-    </div>
 
     <div class="card-body">
-
-    <form action="{{ route('roles.index') }}"
-          method="GET"
-          class="mb-3">
-
-        <div class="row g-2">
-            <div class="col-md-5">
+        <!-- Baris Pencarian (Kiri) & Tombol Tambah (Kanan) Sejajar -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+            <form action="{{ route('roles.index') }}" method="GET" class="flex-grow-1" style="max-width: 450px;">
                 <div class="input-group">
-
                     <span class="input-group-text">
                         <i class="bi bi-search"></i>
                     </span>
@@ -41,33 +22,34 @@
                            maxlength="255"
                            value="{{ $search }}">
 
-                    <button type="submit"
-                            class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary">
                         Cari
                     </button>
 
                     @if ($search !== '')
-                        <a href="{{ route('roles.index') }}"
-                           class="btn btn-secondary">
+                        <a href="{{ route('roles.index') }}" class="btn btn-secondary">
                             Reset
                         </a>
                     @endif
-
                 </div>
+
+                @error('search')
+                    <div class="text-danger small mt-2">
+                        {{ $message }}
+                    </div>
+                @enderror
+            </form>
+
+            <div>
+                <a href="{{ route('roles.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Tambah Role
+                </a>
             </div>
         </div>
 
-        @error('search')
-            <div class="text-danger small mt-2">
-                {{ $message }}
-            </div>
-        @enderror
-
-    </form>
-
-    <div class="table-responsive">
+        <div class="table-responsive">
             <table class="table table-bordered table-hover align-middle">
-
                 <thead class="table-light">
                     <tr>
                         <th style="width: 60px">No</th>
@@ -107,7 +89,6 @@
 
                             <td>
                                 <div class="d-flex gap-2">
-
                                     <a href="{{ route('roles.edit', $role) }}"
                                        class="btn btn-warning btn-sm">
                                         <i class="bi bi-pencil-square"></i>
@@ -118,31 +99,26 @@
                                         <form action="{{ route('roles.destroy', $role) }}"
                                               method="POST"
                                               onsubmit="return confirm('Yakin ingin menghapus role ini?')">
-
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="submit"
-                                                    class="btn btn-danger btn-sm">
+                                            <button type="submit" class="btn btn-danger btn-sm">
                                                 <i class="bi bi-trash"></i>
                                                 Hapus
                                             </button>
                                         </form>
                                     @endunless
-
                                 </div>
                             </td>
                         </tr>
-
                     @empty
                         <tr>
-                            <td colspan="5"
-                                class="text-center text-muted py-4">
+                            <td colspan="5" class="text-center text-muted py-4">
                                 @if ($search !== '')
-                             Tidak ada role yang sesuai dengan pencarian "{{ $search }}".
-                             @else
-                             Belum ada data role.
-                             @endif
+                                    Tidak ada role yang sesuai dengan pencarian "{{ $search }}".
+                                @else
+                                    Belum ada data role.
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -153,7 +129,6 @@
         <div class="mt-3">
             {{ $roles->links('pagination::bootstrap-5') }}
         </div>
-
     </div>
 </div>
 @endsection
