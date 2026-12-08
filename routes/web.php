@@ -6,6 +6,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\JenisPropertiController;
 use App\Http\Controllers\LayananController;
+use App\Http\Controllers\PelaksanaanPekerjaanController;
 use App\Http\Controllers\PemesananController;
 
 // Halaman Publik
@@ -106,6 +107,54 @@ Route::middleware([
 
 });
 
+// T4 - Pelaksanaan Pekerjaan Petugas
+Route::middleware([
+    'auth',
+    'can:perform-service',
+])->prefix('petugas/pekerjaan')
+    ->name('petugas.pekerjaan.')
+    ->group(function () {
+
+        Route::get('/', [
+            PelaksanaanPekerjaanController::class,
+            'index'
+        ])->name('index');
+
+        Route::get('/{penugasan}', [
+            PelaksanaanPekerjaanController::class,
+            'show'
+        ])->whereNumber('penugasan')
+            ->name('show');
+
+        Route::post('/{penugasan}/respond', [
+            PelaksanaanPekerjaanController::class,
+            'respond'
+        ])->whereNumber('penugasan')
+            ->name('respond');
+
+        Route::post('/{penugasan}/depart', [
+            PelaksanaanPekerjaanController::class,
+            'depart'
+        ])->whereNumber('penugasan')
+            ->name('depart');
+
+        Route::post('/{penugasan}/start', [
+            PelaksanaanPekerjaanController::class,
+            'start'
+        ])->whereNumber('penugasan')
+            ->name('start');
+
+        Route::post('/{penugasan}/finish', [
+            PelaksanaanPekerjaanController::class,
+            'finish'
+        ])->whereNumber('penugasan')
+            ->name('finish');
+
+        Route::get('/{penugasan}/foto/{foto}', [
+            PelaksanaanPekerjaanController::class,
+            'photo'
+        ])->whereNumber(['penugasan', 'foto'])
+            ->name('photo');
 // T1 - Transaksi Pemesanan Pelanggan
 Route::middleware([
     'auth',
