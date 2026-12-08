@@ -38,7 +38,6 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
-
         $roleName = $this->getRoleName($user);
 
         if (!in_array($roleName, [
@@ -60,28 +59,67 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return match ($roleName) {
-            'admin' => redirect()->route('dashboard')
-                ->with('success', 'Login berhasil.'),
-
-            'pelanggan', 'petugas' => redirect('/')
-                ->with('success', 'Login berhasil.'),
-        };
+        return redirect()
+            ->route($this->getDashboardRoute($user))
+            ->with('success', 'Login berhasil.');
     }
 
+    // Mengarahkan pengguna ke dashboard sesuai role.
+    public function home(Request $request)
+    {
+        $user = $request->user();
+
+        abort_unless($user->is_active, 403);
+
+        return redirect()->route(
+            $this->getDashboardRoute($user)
+        );
+    }
+
+    // Dashboard Admin.
     public function dashboard(Request $request)
-{
-    $user = $request->user();
+    {
+        $user = $request->user();
 
-    abort_unless($user->is_active, 403);
+        abort_unless($user->is_active, 403);
 
-    abort_unless(
-        $this->getRoleName($user) === 'admin',
-        403
-    );
+        abort_unless(
+            $this->getRoleName($user) === 'admin',
+            403
+        );
 
-    return view('dashboard');
-}
+        return view('dashboard');
+    }
+
+    // Dashboard Pelanggan.
+    public function pelangganDashboard(Request $request)
+    {
+        $user = $request->user();
+
+        abort_unless($user->is_active, 403);
+
+        abort_unless(
+            $this->getRoleName($user) === 'pelanggan',
+            403
+        );
+
+        return view('dashboard.pelanggan');
+    }
+
+    // Dashboard Petugas.
+    public function petugasDashboard(Request $request)
+    {
+        $user = $request->user();
+
+        abort_unless($user->is_active, 403);
+
+        abort_unless(
+            $this->getRoleName($user) === 'petugas',
+            403
+        );
+
+        return view('dashboard.petugas');
+    }
 
     public function logout(Request $request)
     {
@@ -100,5 +138,15 @@ class AuthController extends Controller
             ->value('nama_role');
 
         return strtolower((string) $roleName);
+    }
+
+    private function getDashboardRoute(User $user): string
+    {
+        return match ($this->getRoleName($user)) {
+            'admin' => 'dashboard',
+            'pelanggan' => 'pelanggan.dashboard',
+            'petugas' => 'petugas.dashboard',
+            default => abort(403),
+        };
     }
 }
