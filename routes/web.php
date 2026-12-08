@@ -6,12 +6,17 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\JenisPropertiController;
 use App\Http\Controllers\LayananController;
+use App\Http\Controllers\PemesananController;
 
 // Halaman Publik
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Dashboard Admin
+Route::get('/dashboard', [AuthController::class, 'dashboard'])
+    ->middleware('auth')
+    ->name('dashboard');
 // Dashboard berdasarkan Role
 Route::middleware('auth')->group(function () {
 
@@ -56,6 +61,8 @@ Route::middleware('guest')->group(function () {
 });
 
 // Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
 Route::post('/logout', [
     AuthController::class,
     'logout'
@@ -74,6 +81,7 @@ Route::middleware([
 });
 
 // Master Data
+Route::middleware(['auth', 'can:manage-master-data'])->group(function () {
 Route::middleware([
     'auth',
     'can:manage-master-data'
@@ -97,3 +105,34 @@ Route::middleware([
         ->except(['show']);
 
 });
+
+// T1 - Transaksi Pemesanan Pelanggan
+Route::middleware([
+    'auth',
+    'can:make-booking',
+])->prefix('pemesanan')
+    ->name('pemesanan.')
+    ->group(function () {
+
+        Route::get('/', [
+            PemesananController::class,
+            'index'
+        ])->name('index');
+
+        Route::get('/create', [
+            PemesananController::class,
+            'create'
+        ])->name('create');
+
+        Route::post('/', [
+            PemesananController::class,
+            'store'
+        ])->name('store');
+
+        Route::get('/{pemesanan}', [
+            PemesananController::class,
+            'show'
+        ])->whereNumber('pemesanan')
+            ->name('show');
+
+    });

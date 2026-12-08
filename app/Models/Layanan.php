@@ -35,4 +35,3 @@ class Layanan extends Model
         return $this->belongsTo(KategoriLayanan::class, 'id_kategori', 'id_kategori');
     }
 }
-
