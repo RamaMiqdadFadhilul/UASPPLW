@@ -41,76 +41,49 @@ class PemesananFeatureTest extends TestCase
         $this->prepareTestData();
     }
 
-    private function createDependencyTables(): void
-    {
-        Schema::create('pelanggan', function (Blueprint $table) {
+   private function createDependencyTables(): void
+{
+    Schema::create('pelanggan', function (Blueprint $table) {
+        $table->id();
+
+        $table->foreignId('user_id')
+            ->unique()
+            ->constrained('users');
+
+        $table->string('nama_lengkap');
+        $table->string('no_telepon');
+        $table->text('alamat');
+        $table->timestamps();
+    });
+
+    Schema::create('area_layanan', function (Blueprint $table) {
+        $table->id();
+        $table->string('nama_area');
+        $table->text('deskripsi')->nullable();
+        $table->boolean('is_active')->default(true);
+        $table->timestamps();
+    });
+
+    Schema::create(
+        'layanan_jenis_properti',
+        function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('user_id')
-                ->unique()
-                ->constrained('users');
+            $table->foreignId('layanan_id')
+                ->constrained('layanan', 'id_layanan');
 
-            $table->string('nama_lengkap');
-            $table->string('no_telepon');
-            $table->text('alamat');
+            $table->foreignId('jenis_properti_id')
+                ->constrained('jenis_properti');
+
+            $table->unique([
+                'layanan_id',
+                'jenis_properti_id',
+            ]);
+
             $table->timestamps();
-        });
-
-        Schema::create('jenis_properti', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_jenis', 100);
-            $table->text('deskripsi')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
-
-        Schema::create('area_layanan', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_area');
-            $table->text('deskripsi')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
-
-        // Mengikuti struktur Master Layanan milik Zavi.
-        Schema::create('layanan', function (Blueprint $table) {
-            $table->id('id_layanan');
-
-            $table->foreignId('id_kategori')
-                ->constrained('kategori_layanan', 'id_kategori');
-
-            $table->string('nama_layanan', 150);
-            $table->text('deskripsi')->nullable();
-            $table->decimal('harga_satuan', 12, 2);
-            $table->string('satuan_harga', 20);
-            $table->unsignedInteger('estimasi_durasi');
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-
-            $table->index('id_kategori');
-        });
-
-        Schema::create(
-            'layanan_jenis_properti',
-            function (Blueprint $table) {
-                $table->id();
-
-                $table->foreignId('layanan_id')
-                    ->constrained('layanan', 'id_layanan');
-
-                $table->foreignId('jenis_properti_id')
-                    ->constrained('jenis_properti');
-
-                $table->unique([
-                    'layanan_id',
-                    'jenis_properti_id',
-                ]);
-
-                $table->timestamps();
-            }
-        );
-    }
-
+        }
+    );
+}
     private function runDraftMigrations(): void
     {
         $files = [

@@ -4,25 +4,19 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KategoriLayananController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\JenisPropertiController;
+use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PemesananController;
-use App\Http\Middleware\EnsureActivePelanggan;
 
-
+// Halaman Publik
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Dashboard
+// Dashboard Admin
 Route::get('/dashboard', [AuthController::class, 'dashboard'])
     ->middleware('auth')
     ->name('dashboard');
-// Master Role
-Route::middleware(['auth', 'can:manage-roles'])->group(function () {
-
-    Route::resource('roles', RoleController::class)
-        ->except(['show']);
-
-});
 
 // Authentication
 Route::middleware('guest')->group(function () {
@@ -36,14 +30,45 @@ Route::middleware('guest')->group(function () {
 
 });
 
+// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-    // T1 - Transaksi Pemesanan Pelanggan
+// Master Role
+Route::middleware(['auth', 'can:manage-roles'])->group(function () {
+
+    Route::resource('roles', RoleController::class)
+        ->except(['show']);
+
+});
+
+// Master Data
+Route::middleware(['auth', 'can:manage-master-data'])->group(function () {
+
+    Route::resource(
+        'kategori-layanan',
+        KategoriLayananController::class
+    );
+
+    Route::resource(
+        'layanan',
+        LayananController::class
+    );
+
+    Route::resource(
+        'jenis-properti',
+        JenisPropertiController::class
+    )
+        ->parameters(['jenis-properti' => 'jenis_properti'])
+        ->except(['show']);
+
+});
+
+// T1 - Transaksi Pemesanan Pelanggan
 Route::middleware([
     'auth',
-    EnsureActivePelanggan::class,
+    'can:make-booking',
 ])->prefix('pemesanan')
     ->name('pemesanan.')
     ->group(function () {
@@ -67,6 +92,6 @@ Route::middleware([
             PemesananController::class,
             'show'
         ])->whereNumber('pemesanan')
-          ->name('show');
+            ->name('show');
 
     });

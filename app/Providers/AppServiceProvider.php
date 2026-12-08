@@ -19,5 +19,25 @@ class AppServiceProvider extends ServiceProvider
             return $user->is_active
                 && strtolower((string) $user->role?->nama_role) === 'admin';
         });
+
+        Gate::define('manage-master-data', function (User $user): bool {
+            return $user->is_active
+                && strtolower((string) $user->role?->nama_role) === 'admin';
+        });
+
+        Gate::define('make-booking', function (User $user): bool {
+            return $user->is_active
+                && strtolower((string) $user->role?->nama_role) === 'pelanggan';
+        });
+
+        Gate::define('give-review', function (User $user): bool {
+            return $user->is_active
+                && strtolower((string) $user->role?->nama_role) === 'pelanggan';
+        });
+
+        Gate::define('perform-service', function (User $user): bool {
+            return $user->is_active
+                && strtolower((string) $user->role?->nama_role) === 'petugas';
+        });
     }
 }
