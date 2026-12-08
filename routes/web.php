@@ -9,6 +9,11 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', fn () => view('dashboard'));
+Route::resource('kategori-layanan', KategoriLayananController::class);
+
+use App\Http\Controllers\LayananController;
+
+Route::resource('layanan', LayananController::class);
 
 Route::resource('kategori-layanan', KategoriLayananController::class);
 

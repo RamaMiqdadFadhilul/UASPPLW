@@ -25,6 +25,13 @@
                         <p>Kategori Layanan</p>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="/layanan"
+                    class="nav-link {{ request()->is('layanan*') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-brush"></i>
+                        <p>Layanan</p>
+                    </a>
+                </li>
 
                 @if(Route::has('jenis-properti.index'))
                     <li class="nav-item">
