@@ -301,9 +301,7 @@ Route::middleware([
     'auth',
     'can:manage-master-data',
 ])->group(function () {
-
     Route::resource('users', UserController::class)
         ->parameters(['users' => 'user'])
         ->except(['show']);
-
 });
