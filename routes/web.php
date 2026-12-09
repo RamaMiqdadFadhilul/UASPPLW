@@ -10,6 +10,7 @@ use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PelaksanaanPekerjaanController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\VerifikasiPemesananController;
+use App\Http\Controllers\UserController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -227,4 +228,12 @@ Route::middleware([
         [RatingUlasanController::class, 'store']
     )->name('rating-ulasan.store');
 
+// M2 - Master User (Petugas)
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->group(function () {
+    Route::resource('users', UserController::class)
+        ->parameters(['users' => 'user'])
+        ->except(['show']);
 });
