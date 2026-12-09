@@ -7,10 +7,9 @@
 @php
     $statusColor = match ($pemesanan->status_pemesanan) {
         'Menunggu Verifikasi' => 'warning',
-        'Menunggu DP' => 'info',
+        'Menunggu Pembayaran' => 'info',
         'Siap Dikerjakan' => 'primary',
         'Dalam Pengerjaan' => 'primary',
-        'Menunggu Pelunasan' => 'info',
         'Selesai' => 'success',
         'Ditolak', 'Dibatalkan' => 'danger',
         'Pembatalan Diajukan' => 'warning',
@@ -20,6 +19,10 @@
     $totalDurasi = $detailPemesanan->sum(function ($detail) {
         return $detail->estimasi_durasi_menit * $detail->kuantitas;
     });
+
+    $pembayaranTerakhir = $pemesanan->pembayaran
+        ->sortByDesc('created_at')
+        ->first();
 @endphp
 
 <div class="mb-4">
@@ -239,7 +242,7 @@
 
     </div>
 
-    {{-- Ringkasan Tagihan --}}
+    {{-- Ringkasan Tagihan & Form Pembayaran --}}
 
     <div class="col-lg-4">
 
@@ -287,23 +290,127 @@
                 @if ($pemesanan->status_pemesanan === 'Menunggu Verifikasi')
 
                     <div class="alert alert-warning mb-0">
-
                         <i class="bi bi-clock-history me-1"></i>
+                        Pemesanan kamu sedang menunggu verifikasi dari admin.
+                    </div>
 
-                        Pemesanan kamu sedang menunggu
-                        verifikasi dari admin.
+                @elseif ($pemesanan->status_pemesanan === 'Menunggu Pembayaran')
 
+                    <h6 class="fw-bold mb-3">Pembayaran</h6>
+
+                    @if ($pembayaranTerakhir && $pembayaranTerakhir->status_pembayaran === 'Menunggu Verifikasi')
+
+                        <div class="alert alert-warning mb-0">
+                            <i class="bi bi-hourglass-split me-1"></i>
+                            Bukti pembayaran sudah dikirim. Silakan tunggu verifikasi admin.
+                        </div>
+
+                    @else
+
+                        @if ($pembayaranTerakhir && $pembayaranTerakhir->status_pembayaran === 'Ditolak')
+                            <div class="alert alert-danger">
+                                <strong>Pembayaran ditolak.</strong>
+                                <p class="mb-0 mt-1 small">
+                                    {{ $pembayaranTerakhir->catatan_admin ?? 'Silakan kirim ulang bukti pembayaran.' }}
+                                </p>
+                            </div>
+                        @else
+                            <p class="text-muted small mb-3">
+                                Silakan lakukan pembayaran penuh untuk melanjutkan pesanan.
+                            </p>
+                        @endif
+
+                        <form action="{{ route('pembayaran.store', $pemesanan) }}"
+                              method="POST"
+                              enctype="multipart/form-data">
+                            @csrf
+
+                            <div class="mb-3">
+                                <label class="form-label">Metode Pembayaran</label>
+                                <select name="metode_pembayaran" id="metodePembayaran" class="form-select" required>
+                                    <option value="">Pilih metode</option>
+                                    <option value="Transfer Bank">Transfer Bank</option>
+                                    <option value="E-Wallet">E-Wallet / QRIS</option>
+                                </select>
+                            </div>
+
+                            {{-- Info Rekening (Muncul jika pilih Transfer Bank) --}}
+                            <div id="infoTransfer" class="alert alert-light border small mb-3 d-none">
+                                <div class="text-muted">Transfer ke Rekening BCA:</div>
+                                <div class="fw-bold fs-6 my-1">1234-5678-90</div>
+                                <div class="text-muted">a.n. <strong>PT CleanCare Indonesia</strong></div>
+                            </div>
+
+                            {{-- QR Code Simulasi (Muncul jika pilih E-Wallet / QRIS) --}}
+                            <div id="infoQr" class="border rounded p-3 text-center bg-light mb-3 d-none">
+                                <div class="small fw-semibold mb-2">Scan QRIS untuk Membayar</div>
+                                
+                                @php
+                                    $qrData = urlencode("SIMULASI-BAYAR|{$pemesanan->nomor_pemesanan}|Rp{$pemesanan->total_tagihan}");
+                                @endphp
+                                
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ $qrData }}" 
+                                     alt="QRIS Simulasi" 
+                                     class="img-fluid rounded border bg-white p-2 mb-2">
+                                     
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    NMID: ID1020304050607 (Simulasi)<br>
+                                    a.n. <strong>CleanCare Official</strong>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Bukti Pembayaran</label>
+                                <input type="file"
+                                       name="bukti_pembayaran"
+                                       class="form-control"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       required>
+                                <small class="text-muted d-block mt-1">
+                                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
+                                </small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                {{ ($pembayaranTerakhir && $pembayaranTerakhir->status_pembayaran === 'Ditolak') ? 'Kirim Ulang Pembayaran' : 'Kirim Bukti Pembayaran' }}
+                            </button>
+                        </form>
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function () {
+                                const selectMetode = document.getElementById('metodePembayaran');
+                                const infoTransfer = document.getElementById('infoTransfer');
+                                const infoQr = document.getElementById('infoQr');
+
+                                if (selectMetode) {
+                                    selectMetode.addEventListener('change', function () {
+                                        infoTransfer.classList.add('d-none');
+                                        infoQr.classList.add('d-none');
+
+                                        if (this.value === 'Transfer Bank') {
+                                            infoTransfer.classList.remove('d-none');
+                                        } else if (this.value === 'E-Wallet') {
+                                            infoQr.classList.remove('d-none');
+                                        }
+                                    });
+                                }
+                            });
+                        </script>
+
+                    @endif
+
+                @elseif ($pembayaranTerakhir && $pembayaranTerakhir->status_pembayaran === 'Lunas')
+
+                    <div class="alert alert-success mb-0">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Pembayaran sudah lunas dan berhasil diverifikasi.
                     </div>
 
                 @else
 
                     <div class="alert alert-light border mb-0">
-
                         Status saat ini:
-                        <strong>
-                            {{ $pemesanan->status_pemesanan }}
-                        </strong>
-
+                        <strong>{{ $pemesanan->status_pemesanan }}</strong>
                     </div>
 
                 @endif

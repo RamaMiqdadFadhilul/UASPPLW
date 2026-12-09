@@ -9,6 +9,8 @@ use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PelaksanaanPekerjaanController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\VerifikasiPemesananController;
+use App\Http\Controllers\PembayaranController;
+use App\Http\Controllers\VerifikasiPembayaranController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -207,5 +209,46 @@ Route::middleware([
             'store'
         ])->whereNumber('pemesanan')
             ->name('verifikasi-pemesanan.store');
+
+    });
+
+    // T1 - Upload Pembayaran Pelanggan
+Route::middleware([
+    'auth',
+    'can:make-booking',
+])->group(function () {
+
+    Route::post('/pemesanan/{pemesanan}/pembayaran', [
+        PembayaranController::class,
+        'store'
+    ])->whereNumber('pemesanan')
+        ->name('pembayaran.store');
+
+});
+
+// T5 - Verifikasi Pembayaran
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/verifikasi-pembayaran', [
+            VerifikasiPembayaranController::class,
+            'index'
+        ])->name('verifikasi-pembayaran.index');
+
+        Route::get('/verifikasi-pembayaran/{pembayaran}', [
+            VerifikasiPembayaranController::class,
+            'show'
+        ])->whereNumber('pembayaran')
+            ->name('verifikasi-pembayaran.show');
+
+        Route::post('/verifikasi-pembayaran/{pembayaran}/verifikasi', [
+            VerifikasiPembayaranController::class,
+            'store'
+        ])->whereNumber('pembayaran')
+            ->name('verifikasi-pembayaran.store');
 
     });
