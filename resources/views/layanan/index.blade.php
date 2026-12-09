@@ -56,6 +56,7 @@
                 <thead class="table-light">
                     <tr>
                         <th style="width: 60px">No</th>
+                        <th style="width: 90px">Gambar</th>
                         <th>Kategori</th>
                         <th>Nama Layanan</th>
                         <th>Harga</th>
@@ -67,8 +68,26 @@
 
                 <tbody>
                     @forelse ($layanan as $l)
+                        @php
+                            $rawGambar = trim((string) ($l->gambar ?? ''));
+                            $imgUrl = $rawGambar !== ''
+                                ? (str_starts_with($rawGambar, 'http://') || str_starts_with($rawGambar, 'https://')
+                                    ? $rawGambar
+                                    : asset('storage/' . ltrim($rawGambar, '/')))
+                                : null;
+                        @endphp
                         <tr>
                             <td>{{ $layanan->firstItem() + $loop->index }}</td>
+                            <td class="text-center">
+                                @if ($imgUrl)
+                                    <img src="{{ $imgUrl }}"
+                                         alt="{{ $l->nama_layanan }}"
+                                         class="rounded object-fit-cover border"
+                                         style="width: 64px; height: 44px;">
+                                @else
+                                    <span class="text-muted small">-</span>
+                                @endif
+                            </td>
                             <td>
                                 <span>
                                     {{ $l->kategori->nama_kategori }}
@@ -108,7 +127,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
+                            <td colspan="8" class="text-center text-muted py-4">
                                 @if (request('kategori') || request('q'))
                                     Tidak ada layanan yang sesuai dengan filter pencarian.
                                 @else

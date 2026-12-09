@@ -17,8 +17,31 @@ use App\Http\Controllers\LaporanController;
 
 // Halaman Publik
 Route::get('/', function () {
-    return view('welcome');
-});
+    $kategoriLayanan = DB::table('kategori_layanan')
+        ->where('is_active', true)
+        ->orderBy('nama_kategori')
+        ->get();
+
+    $layanan = DB::table('layanan')
+        ->join('kategori_layanan', 'layanan.id_kategori', '=', 'kategori_layanan.id_kategori')
+        ->where('layanan.is_active', true)
+        ->where('kategori_layanan.is_active', true)
+        ->select(
+            'layanan.id_layanan',
+            'layanan.id_kategori',
+            'layanan.nama_layanan',
+            'layanan.deskripsi',
+            'layanan.harga_satuan',
+            'layanan.satuan_harga',
+            'layanan.estimasi_durasi',
+            'layanan.gambar',
+            'kategori_layanan.nama_kategori'
+        )
+        ->orderBy('layanan.id_layanan')
+        ->get();
+
+    return view('landing', compact('kategoriLayanan', 'layanan'));
+})->name('landing');
 
 // Dashboard berdasarkan Role
 Route::middleware('auth')->group(function () {
@@ -169,7 +192,7 @@ Route::middleware([
             ->name('verifikasi-pemesanan.show');
 
         Route::post('/verifikasi-pemesanan/{pemesanan}', [
-            VerifikasiPemesananController::class,
+            VerifikasiPekerjaanController::class ?? VerifikasiPemesananController::class,
             'store'
         ])->whereNumber('pemesanan')
             ->name('verifikasi-pemesanan.store');
@@ -228,6 +251,8 @@ Route::middleware([
     });
 
 // T5 - Upload Pembayaran Pelanggan
+// Rating dan Ulasan
+    // T1 - Upload Pembayaran Pelanggan
 Route::middleware([
     'auth',
     'can:make-booking',
@@ -339,3 +364,8 @@ Route::middleware([
             ->name('penugasan.store');
 
     });
+])->group(function () {
+    Route::resource('users', UserController::class)
+        ->parameters(['users' => 'user'])
+        ->except(['show']);
+});

@@ -100,4 +100,12 @@ class Pemesanan extends Model
             'pemesanan_id'
         );
     }
+
+    public function ratingUlasan(): HasOne
+    {
+        return $this->hasOne(
+            RatingUlasan::class,
+            'pemesanan_id'
+        );
+    }
 }
