@@ -82,28 +82,21 @@
                         dalam satu pemesanan.
                     </p>
 
-                    <div id="serviceMessage"
-                         class="alert alert-info">
-
-                        Pilih jenis properti terlebih dahulu.
-
-                    </div>
+                    @if ($layanan->isEmpty())
+                        <div class="alert alert-info">
+                            Belum ada layanan aktif tersedia.
+                        </div>
+                    @endif
 
                     @foreach ($layanan as $item)
 
                         @php
-                            $properties = $layananJenisProperti
-                                ->where('layanan_id', $item->id_layanan)
-                                ->pluck('jenis_properti_id')
-                                ->implode(',');
-
                             $checked = old(
                                 'layanan.' . $item->id_layanan . '.layanan_id'
                             ) == $item->id_layanan;
                         @endphp
 
                         <div class="border rounded p-3 mb-3 service-item"
-                             data-properties="{{ $properties }}"
                              data-price="{{ $item->harga_satuan }}"
                              data-duration="{{ $item->estimasi_durasi }}">
 
@@ -184,37 +177,6 @@
                     <h5 class="fw-semibold mb-3">
                         3. Lokasi Pengerjaan
                     </h5>
-
-                    <div class="mb-3">
-
-                        <label for="area_layanan_id"
-                               class="form-label">
-                            Area Layanan
-                        </label>
-
-                        <select name="area_layanan_id"
-                                id="area_layanan_id"
-                                class="form-select"
-                                required>
-
-                            <option value="">
-                                Pilih area layanan
-                            </option>
-
-                            @foreach ($areaLayanan as $area)
-
-                                <option value="{{ $area->id }}"
-                                    @selected(old('area_layanan_id') == $area->id)>
-
-                                    {{ $area->nama_area }}
-
-                                </option>
-
-                            @endforeach
-
-                        </select>
-
-                    </div>
 
                     <div>
 
@@ -385,7 +347,6 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
-        const property = document.getElementById('jenis_properti_id');
         const serviceItems = document.querySelectorAll('.service-item');
 
         const totalServices = document.getElementById('totalServices');
@@ -394,67 +355,12 @@
 
         const summaryItems = document.getElementById('summaryItems');
         const submitBooking = document.getElementById('submitBooking');
-        const serviceMessage = document.getElementById('serviceMessage');
         const bookingWarning = document.getElementById('bookingWarning');
 
         const currency = new Intl.NumberFormat('id-ID', {
             style: 'currency',
             currency: 'IDR'
         });
-
-        function updateServices() {
-
-            let available = 0;
-
-            serviceItems.forEach(function (item) {
-
-                const supportedProperties =
-                    item.dataset.properties.split(',');
-
-                const checkbox =
-                    item.querySelector('.service-check');
-
-                const quantity =
-                    item.querySelector('.service-qty');
-
-                const compatible =
-                    property.value !== '' &&
-                    supportedProperties.includes(property.value);
-
-                item.hidden = !compatible;
-                checkbox.disabled = !compatible;
-
-                if (!compatible) {
-                    checkbox.checked = false;
-                } else {
-                    available++;
-                }
-
-                quantity.disabled =
-                    !compatible || !checkbox.checked;
-
-            });
-
-            if (property.value === '') {
-
-                serviceMessage.hidden = false;
-                serviceMessage.textContent =
-                    'Pilih jenis properti terlebih dahulu.';
-
-            } else if (available === 0) {
-
-                serviceMessage.hidden = false;
-                serviceMessage.textContent =
-                    'Belum ada layanan untuk jenis properti ini.';
-
-            } else {
-
-                serviceMessage.hidden = true;
-
-            }
-
-            calculateTotal();
-        }
 
         function calculateTotal() {
 
@@ -473,10 +379,9 @@
                 const quantity =
                     item.querySelector('.service-qty');
 
-                quantity.disabled =
-                    checkbox.disabled || !checkbox.checked;
+                quantity.disabled = !checkbox.checked;
 
-                if (checkbox.disabled || !checkbox.checked) {
+                if (!checkbox.checked) {
                     return;
                 }
 
@@ -565,8 +470,6 @@
                 invalidQuantity;
         }
 
-        property.addEventListener('change', updateServices);
-
         serviceItems.forEach(function (item) {
 
             item.querySelector('.service-check')
@@ -577,7 +480,7 @@
 
         });
 
-        updateServices();
+        calculateTotal();
 
     });
 </script>
