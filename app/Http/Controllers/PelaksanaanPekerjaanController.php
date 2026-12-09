@@ -17,14 +17,24 @@ class PelaksanaanPekerjaanController extends Controller
         private Rules $rules
     ) {}
 
-    // Daftar penugasan milik petugas.
+    // Daftar penugasan petugas.
     public function index(Request $request)
     {
         $petugasId = $this->getPetugasId($request);
 
         $penugasan = DB::table('penugasan as t')
-            ->join('pemesanan as p', 'p.id', '=', 't.pemesanan_id')
-            ->leftJoin('pekerjaan as j', 'j.penugasan_id', '=', 't.id')
+            ->join(
+                'pemesanan as p',
+                'p.id',
+                '=',
+                't.pemesanan_id'
+            )
+            ->leftJoin(
+                'pekerjaan as j',
+                'j.penugasan_id',
+                '=',
+                't.id'
+            )
             ->where('t.petugas_id', $petugasId)
             ->select(
                 't.*',
@@ -38,7 +48,10 @@ class PelaksanaanPekerjaanController extends Controller
             ->orderByDesc('t.id')
             ->paginate(10);
 
-        return view('petugas.pekerjaan.index', compact('penugasan'));
+        return view(
+            'petugas.pekerjaan.index',
+            compact('penugasan')
+        );
     }
 
     // Detail penugasan dan pekerjaan.
@@ -61,7 +74,12 @@ class PelaksanaanPekerjaanController extends Controller
             $pekerjaan->id
         )->get();
 
-        $dpLunas = $this->dpLunas($pemesanan->id);
+        $pembayaranLunas = $this->pembayaranLunas(
+            $pemesanan->id
+        );
+
+        // Kompatibilitas dengan Blade sebelumnya.
+        $dpLunas = $pembayaranLunas;
 
         $rules = $this->rules;
 
@@ -70,12 +88,13 @@ class PelaksanaanPekerjaanController extends Controller
             'pemesanan',
             'pekerjaan',
             'dokumen',
+            'pembayaranLunas',
             'dpLunas',
             'rules'
         ));
     }
 
-    // Terima atau tolak penugasan.
+    // Menerima atau menolak penugasan.
     public function respond(Request $request, int $penugasan)
     {
         $data = $request->validate([
@@ -97,7 +116,7 @@ class PelaksanaanPekerjaanController extends Controller
                     $this->rules->canRespond(
                         $tugas->status_penugasan,
                         $pesanan->status_pemesanan,
-                        $this->dpLunas($pesanan->id)
+                        $this->pembayaranLunas($pesanan->id)
                     ) &&
                     $pekerjaan->status_pekerjaan ===
                         Rules::MENUNGGU_PENGERJAAN,
@@ -124,7 +143,7 @@ class PelaksanaanPekerjaanController extends Controller
         );
     }
 
-    // Petugas berangkat menuju lokasi.
+    // Petugas menuju lokasi.
     public function depart(Request $request, int $penugasan)
     {
         $this->withLockedAssignment(
@@ -137,7 +156,7 @@ class PelaksanaanPekerjaanController extends Controller
                         $tugas->status_penugasan,
                         $pekerjaan->status_pekerjaan,
                         $pesanan->status_pemesanan,
-                        $this->dpLunas($pesanan->id)
+                        $this->pembayaranLunas($pesanan->id)
                     ),
                     'Pekerjaan belum dapat dimulai.'
                 );
@@ -171,7 +190,7 @@ class PelaksanaanPekerjaanController extends Controller
         );
     }
 
-    // Upload foto sebelum dan mulai bekerja.
+    // Upload foto sebelum pekerjaan.
     public function start(Request $request, int $penugasan)
     {
         return $this->saveWorkPhoto(
@@ -181,7 +200,7 @@ class PelaksanaanPekerjaanController extends Controller
         );
     }
 
-    // Upload foto sesudah dan selesaikan pekerjaan.
+    // Upload foto sesudah pekerjaan.
     public function finish(Request $request, int $penugasan)
     {
         return $this->saveWorkPhoto(
@@ -224,7 +243,9 @@ class PelaksanaanPekerjaanController extends Controller
                 function ($tugas, $pesanan, $pekerjaan)
                     use ($request, $data, $finish, &$path) {
 
-                    $dpLunas = $this->dpLunas($pesanan->id);
+                    $pembayaranLunas = $this->pembayaranLunas(
+                        $pesanan->id
+                    );
 
                     $hasFotoSebelum = DokumentasiPekerjaan::where(
                         'pekerjaan_id',
@@ -241,7 +262,7 @@ class PelaksanaanPekerjaanController extends Controller
                                 $tugas->status_penugasan,
                                 $pekerjaan->status_pekerjaan,
                                 $pesanan->status_pemesanan,
-                                $dpLunas,
+                                $pembayaranLunas,
                                 $hasFotoSebelum,
                                 true
                             ),
@@ -255,21 +276,23 @@ class PelaksanaanPekerjaanController extends Controller
                                 $tugas->status_penugasan,
                                 $pekerjaan->status_pekerjaan,
                                 $pesanan->status_pemesanan,
-                                $dpLunas,
+                                $pembayaranLunas,
                                 true
                             ),
                             'Pekerjaan belum dapat dimulai.'
                         );
                     }
 
-                    // Foto telah divalidasi dan harus berhasil
-                    // disimpan sebelum perubahan status dilakukan.
                     $path = Storage::disk('local')->putFile(
                         'dokumentasi-pekerjaan',
                         $request->file('foto')
                     );
 
-                    abort_unless($path, 500, 'Gagal menyimpan foto.');
+                    abort_unless(
+                        $path,
+                        500,
+                        'Gagal menyimpan foto.'
+                    );
 
                     DokumentasiPekerjaan::create([
                         'pekerjaan_id' => $pekerjaan->id,
@@ -315,11 +338,15 @@ class PelaksanaanPekerjaanController extends Controller
                         ->pluck('status_penugasan')
                         ->all();
 
+                    // Full Payment:
+                    // Jika seluruh penugasan aktif selesai,
+                    // pemesanan langsung berstatus Selesai.
+
                     if ($this->rules->allAssignmentsCompleted($statuses)) {
 
                         $this->changeOrderStatus(
                             $pesanan,
-                            Rules::MENUNGGU_PELUNASAN,
+                            Rules::SELESAI,
                             $request->user()->id,
                             'Seluruh penugasan aktif telah selesai.'
                         );
@@ -329,7 +356,6 @@ class PelaksanaanPekerjaanController extends Controller
 
         } catch (Throwable $exception) {
 
-            // Hapus file jika transaksi database gagal.
             if ($path) {
                 Storage::disk('local')->delete($path);
             }
@@ -413,17 +439,23 @@ class PelaksanaanPekerjaanController extends Controller
         return $tugas;
     }
 
-    // Memeriksa pembayaran DP.
-    private function dpLunas(int $pemesananId): bool
+    // Memeriksa Full Payment yang telah terverifikasi.
+    private function pembayaranLunas(int $pemesananId): bool
     {
-        return DB::table('pembayaran')
-            ->where('pemesanan_id', $pemesananId)
-            ->where('jenis_pembayaran', 'DP')
-            ->where('status_pembayaran', Rules::LUNAS)
+        return DB::table('pembayaran as b')
+            ->join(
+                'pemesanan as p',
+                'p.id',
+                '=',
+                'b.pemesanan_id'
+            )
+            ->where('b.pemesanan_id', $pemesananId)
+            ->where('b.status_pembayaran', Rules::LUNAS)
+            ->whereColumn('b.nominal', '=', 'p.total_tagihan')
             ->exists();
     }
 
-    // Transaksi dan penguncian data untuk perubahan status.
+    // Transaksi dan penguncian data.
     private function withLockedAssignment(
         Request $request,
         int $id,
@@ -460,7 +492,7 @@ class PelaksanaanPekerjaanController extends Controller
         });
     }
 
-    // Menyimpan perubahan status pesanan dan riwayat.
+    // Menyimpan status dan riwayat pemesanan.
     private function changeOrderStatus(
         object $pesanan,
         string $statusBaru,

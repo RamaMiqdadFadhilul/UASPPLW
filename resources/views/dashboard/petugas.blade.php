@@ -15,31 +15,32 @@
     </h2>
 
     <p class="mb-0 opacity-75">
-        Kelola penugasan, jadwal kerja, dan
-        dokumentasi pekerjaan kamu di CleanCare.
+        Kelola penugasan, jadwal kerja, progres,
+        dan dokumentasi pekerjaan di CleanCare.
     </p>
 
 </div>
 
 <h5 class="fw-bold mb-3">Ringkasan Pekerjaan</h5>
 
+@php
+    $statistics = [
+        ['Total Penugasan', 'bi-clipboard-check', 'primary', $stats['total']],
+        ['Menunggu Konfirmasi', 'bi-hourglass-split', 'warning', $stats['menunggu']],
+        ['Jadwal Hari Ini / Mendatang', 'bi-calendar-event', 'info', $stats['jadwal']],
+        ['Pekerjaan Berlangsung', 'bi-tools', 'danger', $stats['berlangsung']],
+        ['Pekerjaan Selesai', 'bi-check-circle', 'success', $stats['selesai']],
+    ];
+@endphp
+
 <div class="row g-3 mb-4">
 
-    @php
-        $statistics = [
-            ['Total Penugasan', 'bi-clipboard-check', 'primary'],
-            ['Menunggu Konfirmasi', 'bi-hourglass-split', 'warning'],
-            ['Jadwal Hari Ini / Mendatang', 'bi-calendar-event', 'info'],
-            ['Pekerjaan Berlangsung', 'bi-tools', 'danger'],
-            ['Pekerjaan Selesai', 'bi-check-circle', 'success'],
-        ];
-    @endphp
-
-    @foreach ($statistics as [$label, $icon, $color])
+    @foreach ($statistics as [$label, $icon, $color, $value])
 
         <div class="col-6 col-md">
 
-            <div class="card dashboard-card">
+            <div class="card dashboard-card h-100">
+
                 <div class="card-body">
 
                     <div class="dashboard-icon
@@ -50,13 +51,16 @@
 
                     </div>
 
-                    <h3 class="fw-bold">—</h3>
+                    <h3 class="fw-bold">
+                        {{ $value }}
+                    </h3>
 
                     <small class="text-muted">
                         {{ $label }}
                     </small>
 
                 </div>
+
             </div>
 
         </div>
@@ -67,48 +71,43 @@
 
 <h5 class="fw-bold mb-3">Menu Petugas</h5>
 
-<div class="row g-3">
+@php
+    $menus = [
+        [
+            'Penugasan Saya',
+            'Lihat dan respons penugasan dari admin.',
+            'bi-clipboard-check',
+            'primary'
+        ],
+        [
+            'Jadwal Kerja',
+            'Lihat tanggal, jam, dan lokasi pada daftar penugasan.',
+            'bi-calendar-event',
+            'info'
+        ],
+        [
+            'Pelaksanaan Pekerjaan',
+            'Pilih penugasan untuk memperbarui progres dan dokumentasi.',
+            'bi-tools',
+            'warning'
+        ],
+        [
+            'Riwayat Pekerjaan',
+            'Lihat status pekerjaan yang pernah ditugaskan.',
+            'bi-clock-history',
+            'success'
+        ],
+    ];
+@endphp
 
-    @php
-        $menus = [
-            [
-                'Penugasan Saya',
-                'Lihat dan respons penugasan dari admin.',
-                'bi-clipboard-check',
-                'primary'
-            ],
-            [
-                'Jadwal Kerja',
-                'Lihat tanggal dan jam pengerjaan.',
-                'bi-calendar-event',
-                'info'
-            ],
-            [
-                'Pelaksanaan Pekerjaan',
-                'Perbarui progres dan dokumentasi pekerjaan.',
-                'bi-tools',
-                'warning'
-            ],
-            [
-                'Riwayat Pekerjaan',
-                'Lihat seluruh riwayat pekerjaan kamu.',
-                'bi-clock-history',
-                'success'
-            ],
-            [
-                'Profil Akun',
-                'Lihat informasi akun dan profil petugas.',
-                'bi-person-circle',
-                'secondary'
-            ],
-        ];
-    @endphp
+<div class="row g-3">
 
     @foreach ($menus as [$label, $description, $icon, $color])
 
         <div class="col-md-6 col-lg-4">
 
-            <div class="card dashboard-card">
+            <div class="card dashboard-card h-100">
+
                 <div class="card-body p-4">
 
                     <div class="dashboard-icon
@@ -119,22 +118,63 @@
 
                     </div>
 
-                    <h5 class="fw-semibold">{{ $label }}</h5>
+                    <h5 class="fw-semibold">
+                        {{ $label }}
+                    </h5>
 
                     <p class="text-muted small">
                         {{ $description }}
                     </p>
 
-                    <span class="badge bg-light text-secondary border">
-                        Belum terintegrasi
-                    </span>
+                    <a href="{{ route('petugas.pekerjaan.index') }}"
+                       class="btn btn-outline-primary btn-sm">
+
+                        Buka Menu
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
 
                 </div>
+
             </div>
 
         </div>
 
     @endforeach
+
+    <div class="col-md-6 col-lg-4">
+
+        <div class="card dashboard-card h-100">
+
+            <div class="card-body p-4">
+
+                <div class="dashboard-icon
+                            bg-secondary-subtle
+                            text-secondary mb-3">
+
+                    <i class="bi bi-person-circle"></i>
+
+                </div>
+
+                <h5 class="fw-semibold">Profil Akun</h5>
+
+                <p class="mb-1">
+                    {{ Auth::user()->name }}
+                </p>
+
+                <p class="text-muted small text-break">
+                    {{ Auth::user()->email }}
+                </p>
+
+                <span class="badge bg-success">
+                    Akun Aktif
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 

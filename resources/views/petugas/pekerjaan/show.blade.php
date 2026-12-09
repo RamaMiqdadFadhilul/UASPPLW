@@ -123,7 +123,7 @@
                     </tr>
 
                     <tr>
-                        <th>Pembayaran DP</th>
+                        <th>Pembayaran Penuh</th>
                         <td>
                             @if ($dpLunas)
 
@@ -593,7 +593,7 @@
                 @elseif (!$dpLunas)
 
                     <div class="alert alert-danger mb-0">
-                        Pembayaran DP belum terverifikasi.
+                        Pembayaran Penuh belum terverifikasi.
                         Pekerjaan belum dapat dilaksanakan.
                     </div>
 

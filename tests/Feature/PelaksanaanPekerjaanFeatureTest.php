@@ -27,30 +27,13 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
     {
         parent::setUp();
 
-        // Melindungi database PostgreSQL utama.
         $this->assertSame('testing', app()->environment());
-
-        $this->assertSame(
-            'sqlite',
-            config('database.default')
-        );
-
-        $this->assertSame(
-            ':memory:',
-            DB::connection()->getDatabaseName()
-        );
+        $this->assertSame('sqlite', config('database.default'));
+        $this->assertSame(':memory:', DB::connection()->getDatabaseName());
 
         $this->artisan('migrate')->assertExitCode(0);
 
         Storage::fake('local');
-
-        $this->createDependencyTables();
-
-        $migration = require database_path(
-            'migration-drafts/04_create_dokumentasi_pekerjaan_table.php'
-        );
-
-        $migration->up();
 
         $this->petugas = $this->createUser('petugas');
 
@@ -65,104 +48,6 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             $this->petugasId
         );
     }
-
-    // ==========================================
-    // SIMULASI TABEL DEPENDENSI
-    // ==========================================
-
-    private function createDependencyTables(): void
-    {
-        Schema::create('petugas', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')
-                ->unique()
-                ->constrained('users');
-            $table->string('nama_lengkap');
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
-
-        Schema::create('pemesanan', function (Blueprint $table) {
-            $table->id();
-            $table->string('nomor_pemesanan')->unique();
-            $table->date('tanggal_jadwal');
-            $table->time('jam_mulai');
-            $table->time('estimasi_selesai');
-            $table->text('alamat_pengerjaan');
-            $table->text('catatan_pelanggan')->nullable();
-            $table->decimal('total_tagihan', 15, 2);
-            $table->string('status_pemesanan');
-            $table->timestamps();
-        });
-
-        Schema::create('penugasan', function (Blueprint $table) {
-            $table->id();
-
-            $table->foreignId('pemesanan_id')
-                ->constrained('pemesanan');
-
-            $table->foreignId('petugas_id')
-                ->constrained('petugas');
-
-            $table->foreignId('admin_id')
-                ->constrained('users');
-
-            $table->string('status_penugasan');
-            $table->text('alasan_penolakan')->nullable();
-            $table->timestamp('waktu_penugasan')->nullable();
-            $table->timestamp('waktu_respons')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('pekerjaan', function (Blueprint $table) {
-            $table->id();
-
-            $table->foreignId('penugasan_id')
-                ->unique()
-                ->constrained('penugasan');
-
-            $table->string('status_pekerjaan');
-            $table->timestamp('waktu_mulai')->nullable();
-            $table->timestamp('waktu_selesai')->nullable();
-            $table->text('catatan_petugas')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('pembayaran', function (Blueprint $table) {
-            $table->id();
-
-            $table->foreignId('pemesanan_id')
-                ->constrained('pemesanan');
-
-            $table->string('jenis_pembayaran');
-            $table->decimal('nominal', 15, 2);
-            $table->string('status_pembayaran');
-            $table->timestamps();
-        });
-
-        Schema::create(
-            'riwayat_status_pemesanan',
-            function (Blueprint $table) {
-                $table->id();
-
-                $table->foreignId('pemesanan_id')
-                    ->constrained('pemesanan');
-
-                $table->string('status_sebelumnya')->nullable();
-                $table->string('status_baru');
-
-                $table->foreignId('diubah_oleh')
-                    ->constrained('users');
-
-                $table->text('keterangan')->nullable();
-                $table->timestamps();
-            }
-        );
-    }
-
-    // ==========================================
-    // HELPER DATA PENGUJIAN
-    // ==========================================
 
     private function createUser(
         string $roleName,
@@ -191,13 +76,26 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
 
     private function createPemesanan(): int
     {
+        $pelanggan = $this->createUser('pelanggan');
+        $admin = $this->createUser('admin');
+
+        $properti = \App\Models\JenisProperti::firstOrCreate(
+            ['nama_jenis' => 'Rumah'],
+            [
+                'deskripsi' => 'Properti testing',
+                'is_active' => true,
+            ]
+        );
+
         $id = DB::table('pemesanan')->insertGetId([
             'nomor_pemesanan' => 'CC-'.Str::ulid(),
+            'pelanggan_id' => $pelanggan->id,
+            'jenis_properti_id' => $properti->id,
             'tanggal_jadwal' => now()->addDay()->toDateString(),
-            'jam_mulai' => '08:00:00',
-            'estimasi_selesai' => '12:00:00',
+            'jam_mulai' => '08:00',
+            'estimasi_selesai' => now()->addDay()->setTime(12, 0),
             'alamat_pengerjaan' => 'Surabaya',
-            'catatan_pelanggan' => 'Bersihkan seluruh ruangan.',
+            'catatan_pelanggan' => 'Pengujian pekerjaan.',
             'total_tagihan' => 500000,
             'status_pemesanan' => 'Siap Dikerjakan',
             'created_at' => now(),
@@ -206,9 +104,13 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
 
         DB::table('pembayaran')->insert([
             'pemesanan_id' => $id,
-            'jenis_pembayaran' => 'DP',
-            'nominal' => 250000,
+            'nominal' => 500000,
+            'metode_pembayaran' => 'Transfer Bank',
+            'bukti_pembayaran' => 'testing/bukti.jpg',
             'status_pembayaran' => 'Lunas',
+            'verified_by' => $admin->id,
+            'waktu_pembayaran' => now(),
+            'waktu_verifikasi' => now(),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -539,7 +441,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
         ]);
     }
 
-    public function test_worker_cannot_depart_without_paid_dp(): void
+    public function test_worker_cannot_depart_without_full_payment(): void
     {
         $this->prepareAccepted();
 
@@ -740,7 +642,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
 
         $this->assertDatabaseHas('pemesanan', [
             'id' => $this->pemesananId,
-            'status_pemesanan' => 'Menunggu Pelunasan',
+            'status_pemesanan' => 'Selesai',
         ]);
 
         $this->assertDatabaseHas('dokumentasi_pekerjaan', [
@@ -758,7 +660,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             [
                 'pemesanan_id' => $this->pemesananId,
                 'status_sebelumnya' => 'Dalam Pengerjaan',
-                'status_baru' => 'Menunggu Pelunasan',
+                'status_baru' => 'Selesai',
                 'diubah_oleh' => $this->petugas->id,
             ]
         );
@@ -831,7 +733,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             'riwayat_status_pemesanan',
             [
                 'pemesanan_id' => $this->pemesananId,
-                'status_baru' => 'Menunggu Pelunasan',
+                'status_baru' => 'Selesai',
             ]
         );
     }
@@ -963,5 +865,24 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
                 'dokumentasi-pekerjaan'
             )
         );
+    }
+
+    public function test_worker_cannot_depart_with_partial_payment(): void
+    {
+        $this->prepareAccepted();
+
+        DB::table('pembayaran')
+            ->where('pemesanan_id', $this->pemesananId)
+            ->update(['nominal' => 250000]);
+
+        $this->actingAs($this->petugas)
+            ->from($this->detailUrl())
+            ->post($this->actionUrl('depart'))
+            ->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('pekerjaan', [
+            'id' => $this->pekerjaanId(),
+            'status_pekerjaan' => 'Menunggu Pengerjaan',
+        ]);
     }
 }

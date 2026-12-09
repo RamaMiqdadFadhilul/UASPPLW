@@ -37,7 +37,6 @@ class PemesananFeatureTest extends TestCase
         $this->artisan('migrate')->assertExitCode(0);
 
         $this->createDependencyTables();
-        $this->runDraftMigrations();
         $this->prepareTestData();
     }
 
@@ -64,42 +63,22 @@ class PemesananFeatureTest extends TestCase
         $table->timestamps();
     });
 
-    Schema::create(
-        'layanan_jenis_properti',
-        function (Blueprint $table) {
-            $table->id();
-
-            $table->foreignId('layanan_id')
-                ->constrained('layanan', 'id_layanan');
-
-            $table->foreignId('jenis_properti_id')
-                ->constrained('jenis_properti');
-
-            $table->unique([
-                'layanan_id',
-                'jenis_properti_id',
-            ]);
-
-            $table->timestamps();
-        }
-    );
+   
 }
     private function runDraftMigrations(): void
-    {
-        $files = [
-            '01_create_pemesanan_table.php',
-            '02_create_detail_pemesanan_table.php',
-            '03_create_riwayat_status_pemesanan_table.php',
-        ];
+{
+    $files = [
+        '03_create_riwayat_status_pemesanan_table.php',
+    ];
 
-        foreach ($files as $file) {
-            $migration = require database_path(
-                'migration-drafts/' . $file
-            );
+    foreach ($files as $file) {
+        $migration = require database_path(
+            'migration-drafts/' . $file
+        );
 
-            $migration->up();
-        }
+        $migration->up();
     }
+}
 
     private function prepareTestData(): void
     {
@@ -113,13 +92,7 @@ class PemesananFeatureTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->pelangganId = DB::table('pelanggan')
-            ->insertGetId([
-                'user_id' => $this->pelanggan->id,
-                'nama_lengkap' => 'Pelanggan Testing',
-                'no_telepon' => '081234567890',
-                'alamat' => 'Alamat Testing',
-            ]);
+       $this->pelangganId = $this->pelanggan->id;
 
         $this->jenisPropertiId = DB::table('jenis_properti')
             ->insertGetId([

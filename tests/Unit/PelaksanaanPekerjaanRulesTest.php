@@ -62,7 +62,7 @@ class PelaksanaanPekerjaanRulesTest extends TestCase
         );
     }
 
-    public function test_worker_cannot_depart_without_paid_dp(): void
+    public function test_worker_cannot_depart_without_full_payment(): void
     {
         $this->assertFalse(
             $this->rules->canDepart(
