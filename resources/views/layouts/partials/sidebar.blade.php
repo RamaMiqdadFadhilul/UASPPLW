@@ -75,6 +75,12 @@
                                 <span>Master Role</span>
                             </a>
                         </li>
+                        <li class="sidebar-item {{ request()->is('users*') ? 'active' : '' }}">
+                            <a href="{{ route('users.index') }}" class="sidebar-link">
+                                <i class="bi bi-person-badge-fill"></i>
+                                <span>Master User</span>
+                            </a>
+                        </li>
                     @endcan
                 @endif
 
