@@ -13,15 +13,11 @@ class Pemesanan extends Model
 
     public const STATUS_MENUNGGU_VERIFIKASI = 'Menunggu Verifikasi';
     public const STATUS_MENUNGGU_PEMBAYARAN = 'Menunggu Pembayaran';
+    public const STATUS_SIAP_DIKERJAKAN = 'Siap Dikerjakan';
+    public const STATUS_DALAM_PENGERJAAN = 'Dalam Pengerjaan';
+    public const STATUS_SELESAI = 'Selesai';
     public const STATUS_DITOLAK = 'Ditolak';
-
-    public function verifikasi(): HasMany
-    {
-        return $this->hasMany(
-            VerifikasiPemesanan::class,
-            'pemesanan_id'
-        );
-    }
+    public const STATUS_DIBATALKAN = 'Dibatalkan';
 
     protected $fillable = [
         'nomor_pemesanan',
@@ -42,6 +38,7 @@ class Pemesanan extends Model
         'total_tagihan' => 'decimal:2',
     ];
 
+    // Relasi pelanggan
     public function pelanggan(): BelongsTo
     {
         return $this->belongsTo(
@@ -50,6 +47,7 @@ class Pemesanan extends Model
         );
     }
 
+    // Relasi jenis properti
     public function jenisProperti(): BelongsTo
     {
         return $this->belongsTo(
@@ -58,6 +56,7 @@ class Pemesanan extends Model
         );
     }
 
+    // Relasi detail pemesanan
     public function detailPemesanan(): HasMany
     {
         return $this->hasMany(
@@ -66,6 +65,16 @@ class Pemesanan extends Model
         );
     }
 
+    // Relasi verifikasi pemesanan
+    public function verifikasi(): HasMany
+    {
+        return $this->hasMany(
+            VerifikasiPemesanan::class,
+            'pemesanan_id'
+        );
+    }
+
+    // Relasi riwayat status
     public function riwayatStatus(): HasMany
     {
         return $this->hasMany(
@@ -74,6 +83,16 @@ class Pemesanan extends Model
         );
     }
 
+    // Relasi pembayaran
+    public function pembayaran(): HasMany
+    {
+        return $this->hasMany(
+            Pembayaran::class,
+            'pemesanan_id'
+        );
+    }
+
+    // Relasi rating dan ulasan
     public function ratingUlasan(): HasOne
     {
         return $this->hasOne(

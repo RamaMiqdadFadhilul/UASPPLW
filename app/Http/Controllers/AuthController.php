@@ -11,13 +11,11 @@ use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
-    // Menampilkan halaman login.
     public function showLogin()
     {
         return view('auth.login');
     }
 
-    // Proses login.
     public function login(Request $request)
     {
         $validated = $request->validate([
@@ -29,22 +27,19 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $credentials = [
+        if (!Auth::attempt([
             'email' => $validated['email'],
             'password' => $validated['password'],
             'is_active' => true,
-        ];
-
-        if (!Auth::attempt($credentials)) {
+        ])) {
             return back()->withErrors([
                 'email' => 'Email atau password salah, atau akun tidak aktif.',
             ])->onlyInput('email');
         }
 
         $user = Auth::user();
-        $roleName = $this->getRoleName($user);
 
-        if (!in_array($roleName, [
+        if (!in_array($this->getRoleName($user), [
             'admin',
             'pelanggan',
             'petugas',
@@ -54,10 +49,9 @@ class AuthController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')
-                ->withErrors([
-                    'email' => 'Akun tidak memiliki hak akses yang valid.',
-                ]);
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun tidak memiliki hak akses yang valid.',
+            ]);
         }
 
         $request->session()->regenerate();
@@ -67,7 +61,6 @@ class AuthController extends Controller
             ->with('success', 'Login berhasil.');
     }
 
-    // Redirect berdasarkan role.
     public function home(Request $request)
     {
         $user = $request->user();
@@ -79,13 +72,12 @@ class AuthController extends Controller
         );
     }
 
-    // Dashboard Admin.
+    // Dashboard Admin
     public function dashboard(Request $request)
     {
         $user = $request->user();
 
         abort_unless($user->is_active, 403);
-
         abort_unless(
             $this->getRoleName($user) === 'admin',
             403
@@ -94,23 +86,28 @@ class AuthController extends Controller
         return view('dashboard');
     }
 
-    // Dashboard Pelanggan.
+    // Dashboard Pelanggan
     public function pelangganDashboard(Request $request)
     {
         $user = $request->user();
 
         abort_unless($user->is_active, 403);
-        abort_unless($this->getRoleName($user) === 'pelanggan', 403);
+        abort_unless(
+            $this->getRoleName($user) === 'pelanggan',
+            403
+        );
 
         $stats = [
-            'total' => null,
-            'verifikasi' => null,
-            'pembayaran' => null,
-            'pengerjaan' => null,
-            'selesai' => null,
+            'total' => 0,
+            'verifikasi' => 0,
+            'pembayaran' => 0,
+            'siap' => 0,
+            'pengerjaan' => 0,
+            'selesai' => 0,
         ];
 
         if (Schema::hasTable('pemesanan')) {
+
             $query = DB::table('pemesanan')
                 ->where('pelanggan_id', $user->id);
 
@@ -118,44 +115,60 @@ class AuthController extends Controller
                 'total' => (clone $query)->count(),
 
                 'verifikasi' => (clone $query)
-                    ->where('status_pemesanan', 'Menunggu Verifikasi')
-                    ->count(),
+                    ->where(
+                        'status_pemesanan',
+                        'Menunggu Verifikasi'
+                    )->count(),
 
                 'pembayaran' => (clone $query)
-                    ->whereIn('status_pemesanan', [
-                        'Menunggu Pembayaran',
-                        'Menunggu DP',
-                        'Menunggu Pelunasan',
-                    ])
-                    ->count(),
+                    ->where(
+                        'status_pemesanan',
+                        'Menunggu Pembayaran'
+                    )->count(),
+
+                'siap' => (clone $query)
+                    ->where(
+                        'status_pemesanan',
+                        'Siap Dikerjakan'
+                    )->count(),
 
                 'pengerjaan' => (clone $query)
-                    ->where('status_pemesanan', 'Dalam Pengerjaan')
-                    ->count(),
+                    ->where(
+                        'status_pemesanan',
+                        'Dalam Pengerjaan'
+                    )->count(),
 
                 'selesai' => (clone $query)
-                    ->where('status_pemesanan', 'Selesai')
-                    ->count(),
+                    ->where(
+                        'status_pemesanan',
+                        'Selesai'
+                    )->count(),
             ];
         }
 
-        return view('dashboard.pelanggan', compact('stats'));
+        return view(
+            'dashboard.pelanggan',
+            compact('stats')
+        );
     }
 
-    // Dashboard Petugas.
+    // Dashboard Petugas
     public function petugasDashboard(Request $request)
     {
         $user = $request->user();
 
         abort_unless($user->is_active, 403);
-        abort_unless($this->getRoleName($user) === 'petugas', 403);
+        abort_unless(
+            $this->getRoleName($user) === 'petugas',
+            403
+        );
 
         $stats = [
-            'total' => null,
-            'menunggu' => null,
-            'jadwal' => null,
-            'berlangsung' => null,
-            'selesai' => null,
+            'total' => 0,
+            'menunggu' => 0,
+            'jadwal' => 0,
+            'berlangsung' => 0,
+            'selesai' => 0,
         ];
 
         if (
@@ -169,52 +182,66 @@ class AuthController extends Controller
                 ->where('is_active', true)
                 ->value('id');
 
-            $query = DB::table('penugasan as t')
-                ->join('pemesanan as p', 'p.id', '=', 't.pemesanan_id')
-                ->leftJoin('pekerjaan as j', 'j.penugasan_id', '=', 't.id')
-                ->where('t.petugas_id', $petugasId);
+            if ($petugasId) {
 
-            $stats = [
-                'total' => (clone $query)->count(),
-
-                'menunggu' => (clone $query)
-                    ->where('t.status_penugasan', 'Menunggu Konfirmasi')
-                    ->count(),
-
-                'jadwal' => (clone $query)
-                    ->whereDate(
-                        'p.tanggal_jadwal',
-                        '>=',
-                        now()->toDateString()
+                $query = DB::table('penugasan as t')
+                    ->join(
+                        'pemesanan as p',
+                        'p.id',
+                        '=',
+                        't.pemesanan_id'
                     )
-                    ->whereIn('t.status_penugasan', [
-                        'Menunggu Konfirmasi',
-                        'Diterima',
-                        'Dalam Pengerjaan',
-                    ])
-                    ->whereIn('p.status_pemesanan', [
-                        'Siap Dikerjakan',
-                        'Dalam Pengerjaan',
-                    ])
-                    ->count(),
+                    ->leftJoin(
+                        'pekerjaan as j',
+                        'j.penugasan_id',
+                        '=',
+                        't.id'
+                    )
+                    ->where('t.petugas_id', $petugasId);
 
-                'berlangsung' => (clone $query)
-                    ->whereIn('j.status_pekerjaan', [
-                        'Menuju Lokasi',
-                        'Dalam Pengerjaan',
-                    ])
-                    ->count(),
+                $stats = [
+                    'total' => (clone $query)
+                        ->count('t.id'),
 
-                'selesai' => (clone $query)
-                    ->where('j.status_pekerjaan', 'Selesai')
-                    ->count(),
-            ];
+                    'menunggu' => (clone $query)
+                        ->where(
+                            't.status_penugasan',
+                            'Menunggu Konfirmasi'
+                        )->count(),
+
+                    'jadwal' => (clone $query)
+                        ->whereDate(
+                            'p.tanggal_jadwal',
+                            '>=',
+                            today()
+                        )
+                        ->whereIn('t.status_penugasan', [
+                            'Menunggu Konfirmasi',
+                            'Diterima',
+                            'Dalam Pengerjaan',
+                        ])->count(),
+
+                    'berlangsung' => (clone $query)
+                        ->whereIn('j.status_pekerjaan', [
+                            'Menuju Lokasi',
+                            'Dalam Pengerjaan',
+                        ])->count(),
+
+                    'selesai' => (clone $query)
+                        ->where(
+                            'j.status_pekerjaan',
+                            'Selesai'
+                        )->count(),
+                ];
+            }
         }
 
-        return view('dashboard.petugas', compact('stats'));
+        return view(
+            'dashboard.petugas',
+            compact('stats')
+        );
     }
 
-    // Proses logout.
     public function logout(Request $request)
     {
         Auth::logout();
@@ -222,20 +249,18 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()
+            ->route('login')
             ->with('success', 'Kamu berhasil logout.');
     }
 
-    // Mendapatkan nama role pengguna.
     private function getRoleName(User $user): string
     {
-        $roleName = Role::whereKey($user->role_id)
-            ->value('nama_role');
-
-        return strtolower((string) $roleName);
+        return strtolower((string) Role::whereKey(
+            $user->role_id
+        )->value('nama_role'));
     }
 
-    // Menentukan dashboard berdasarkan role.
     private function getDashboardRoute(User $user): string
     {
         return match ($this->getRoleName($user)) {

@@ -10,6 +10,8 @@ use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PelaksanaanPekerjaanController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\VerifikasiPemesananController;
+use App\Http\Controllers\PembayaranController;
+use App\Http\Controllers\VerifikasiPembayaranController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LaporanController;
 
@@ -104,6 +106,76 @@ Route::middleware([
 
 });
 
+// Master User
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->group(function () {
+
+    Route::resource('users', UserController::class)
+        ->parameters(['users' => 'user'])
+        ->except(['show']);
+
+});
+
+// T1 - Transaksi Pemesanan Pelanggan
+Route::middleware([
+    'auth',
+    'can:make-booking',
+])->prefix('pemesanan')
+    ->name('pemesanan.')
+    ->group(function () {
+
+        Route::get('/', [
+            PemesananController::class,
+            'index'
+        ])->name('index');
+
+        Route::get('/create', [
+            PemesananController::class,
+            'create'
+        ])->name('create');
+
+        Route::post('/', [
+            PemesananController::class,
+            'store'
+        ])->name('store');
+
+        Route::get('/{pemesanan}', [
+            PemesananController::class,
+            'show'
+        ])->whereNumber('pemesanan')
+            ->name('show');
+
+    });
+
+// T2 - Verifikasi Pemesanan
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/verifikasi-pemesanan', [
+            VerifikasiPemesananController::class,
+            'index'
+        ])->name('verifikasi-pemesanan.index');
+
+        Route::get('/verifikasi-pemesanan/{pemesanan}', [
+            VerifikasiPemesananController::class,
+            'show'
+        ])->whereNumber('pemesanan')
+            ->name('verifikasi-pemesanan.show');
+
+        Route::post('/verifikasi-pemesanan/{pemesanan}', [
+            VerifikasiPemesananController::class,
+            'store'
+        ])->whereNumber('pemesanan')
+            ->name('verifikasi-pemesanan.store');
+
+    });
+
 // T4 - Pelaksanaan Pekerjaan Petugas
 Route::middleware([
     'auth',
@@ -155,65 +227,48 @@ Route::middleware([
 
     });
 
-// T1 - Transaksi Pemesanan Pelanggan
+// T5 - Upload Pembayaran Pelanggan
 Route::middleware([
     'auth',
     'can:make-booking',
-])->prefix('pemesanan')
-    ->name('pemesanan.')
-    ->group(function () {
+])->group(function () {
 
-        Route::get('/', [
-            PemesananController::class,
-            'index'
-        ])->name('index');
+    Route::post('/pemesanan/{pemesanan}/pembayaran', [
+        PembayaranController::class,
+        'store'
+    ])->whereNumber('pemesanan')
+        ->name('pembayaran.store');
 
-        Route::get('/create', [
-            PemesananController::class,
-            'create'
-        ])->name('create');
+});
 
-        Route::post('/', [
-            PemesananController::class,
-            'store'
-        ])->name('store');
-
-        Route::get('/{pemesanan}', [
-            PemesananController::class,
-            'show'
-        ])->whereNumber('pemesanan')
-            ->name('show');
-
-    });
-
-// T2 - Verifikasi Pemesanan
+// T5 - Verifikasi Pembayaran Admin
 Route::middleware([
     'auth',
-    'can:manage-master-data', // sesuaikan dengan nama Gate/Permission admin di proyek Anda
+    'can:manage-master-data',
 ])->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        Route::get('/verifikasi-pemesanan', [
-            VerifikasiPemesananController::class,
+        Route::get('/verifikasi-pembayaran', [
+            VerifikasiPembayaranController::class,
             'index'
-        ])->name('verifikasi-pemesanan.index');
+        ])->name('verifikasi-pembayaran.index');
 
-        Route::get('/verifikasi-pemesanan/{pemesanan}', [
-            VerifikasiPemesananController::class,
+        Route::get('/verifikasi-pembayaran/{pembayaran}', [
+            VerifikasiPembayaranController::class,
             'show'
-        ])->whereNumber('pemesanan')
-            ->name('verifikasi-pemesanan.show');
+        ])->whereNumber('pembayaran')
+            ->name('verifikasi-pembayaran.show');
 
-        Route::post('/verifikasi-pemesanan/{pemesanan}', [
-            VerifikasiPemesananController::class,
+        Route::post('/verifikasi-pembayaran/{pembayaran}/verifikasi', [
+            VerifikasiPembayaranController::class,
             'store'
-        ])->whereNumber('pemesanan')
-            ->name('verifikasi-pemesanan.store');
+        ])->whereNumber('pembayaran')
+            ->name('verifikasi-pembayaran.store');
 
     });
 
-   // T7 - Rating dan Ulasan
+// T7 - Rating dan Ulasan
 Route::middleware([
     'auth',
     'can:give-review',
@@ -231,19 +286,7 @@ Route::middleware([
 
 });
 
-// M2 - Master User (Petugas)
-Route::middleware([
-    'auth',
-    'can:manage-master-data',
-])->group(function () {
-
-    Route::resource('users', UserController::class)
-        ->parameters(['users' => 'user'])
-        ->except(['show']);
-
-});
-
-// Laporan Operasional Admin
+// R1-R4 - Laporan Operasional Admin
 Route::middleware([
     'auth',
     'can:manage-master-data',
@@ -274,5 +317,25 @@ Route::middleware([
             '/pemesanan',
             [LaporanController::class, 'pemesanan']
         )->name('pemesanan');
+
+    });
+// T3 - Penugasan Petugas
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get(
+            '/penugasan',
+            [\App\Http\Controllers\PenugasanController::class, 'index']
+        )->name('penugasan.index');
+
+        Route::post(
+            '/penugasan/{pemesanan}',
+            [\App\Http\Controllers\PenugasanController::class, 'store']
+        )->whereNumber('pemesanan')
+            ->name('penugasan.store');
 
     });
