@@ -237,57 +237,6 @@
             </div>
         </div>
 
-        {{-- Riwayat Status --}}
-
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-
-                <h5 class="fw-bold mb-4">
-                    Riwayat Status Pemesanan
-                </h5>
-
-                @forelse ($riwayatStatus as $riwayat)
-
-                    <div class="border-start border-primary
-                                border-3 ps-3 pb-4">
-
-                        <div class="text-muted small">
-                            {{ $riwayat->created_at->format('d/m/Y H:i') }}
-                        </div>
-
-                        <div class="fw-bold mt-1">
-                            {{ $riwayat->status_baru }}
-                        </div>
-
-                        @if ($riwayat->status_sebelumnya)
-
-                            <div class="text-muted small">
-                                {{ $riwayat->status_sebelumnya }}
-
-                                <i class="bi bi-arrow-right"></i>
-
-                                {{ $riwayat->status_baru }}
-                            </div>
-
-                        @endif
-
-                        <p class="mb-0 mt-2">
-                            {{ $riwayat->keterangan ?? '-' }}
-                        </p>
-
-                    </div>
-
-                @empty
-
-                    <p class="text-muted">
-                        Belum ada riwayat status.
-                    </p>
-
-                @endforelse
-
-            </div>
-        </div>
-
     </div>
 
     {{-- Ringkasan Tagihan --}}

@@ -14,10 +14,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Dashboard Admin
-Route::get('/dashboard', [AuthController::class, 'dashboard'])
-    ->middleware('auth')
-    ->name('dashboard');
 // Dashboard berdasarkan Role
 Route::middleware('auth')->group(function () {
 
@@ -62,8 +58,6 @@ Route::middleware('guest')->group(function () {
 });
 
 // Logout
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
 Route::post('/logout', [
     AuthController::class,
     'logout'
@@ -82,7 +76,6 @@ Route::middleware([
 });
 
 // Master Data
-Route::middleware(['auth', 'can:manage-master-data'])->group(function () {
 Route::middleware([
     'auth',
     'can:manage-master-data'
@@ -155,6 +148,9 @@ Route::middleware([
             'photo'
         ])->whereNumber(['penugasan', 'foto'])
             ->name('photo');
+
+    });
+
 // T1 - Transaksi Pemesanan Pelanggan
 Route::middleware([
     'auth',

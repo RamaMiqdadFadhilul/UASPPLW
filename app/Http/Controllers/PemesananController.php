@@ -41,20 +41,9 @@ class PemesananController extends Controller
             ->orderBy('nama_jenis')
             ->get();
 
-        $areaLayanan = DB::table('area_layanan')
-            ->where('is_active', true)
-            ->orderBy('nama_area')
-            ->get();
-
-        $layananJenisProperti = DB::table(
-            'layanan_jenis_properti'
-        )->get();
-
         return view('pemesanan.create', compact(
             'layanan',
             'jenisProperti',
-            'areaLayanan',
-            'layananJenisProperti'
         ));
     }
 public function store(Request $request)
@@ -63,7 +52,6 @@ public function store(Request $request)
 
     $validated = $request->validate([
         'jenis_properti_id' => 'required|integer',
-        'area_layanan_id' => 'required|integer',
         'alamat_pengerjaan' => 'required|string|max:1000',
         'tanggal_jadwal' => 'required|date_format:Y-m-d|after_or_equal:today',
         'jam_mulai' => 'required|date_format:H:i',
@@ -74,7 +62,6 @@ public function store(Request $request)
         'layanan.*.kuantitas' => 'required|integer|min:1|max:100',
     ], [
         'jenis_properti_id.required' => 'Jenis properti wajib dipilih.',
-        'area_layanan_id.required' => 'Area layanan wajib dipilih.',
         'alamat_pengerjaan.required' => 'Alamat pengerjaan wajib diisi.',
         'tanggal_jadwal.required' => 'Tanggal jadwal wajib diisi.',
         'tanggal_jadwal.after_or_equal' => 'Tanggal jadwal tidak boleh di masa lalu.',
@@ -115,18 +102,7 @@ public function store(Request $request)
             ]);
         }
 
-        // Validasi area layanan aktif.
-        $areaLayanan = DB::table('area_layanan')
-            ->where('id', $validated['area_layanan_id'])
-            ->where('is_active', true)
-            ->first();
-
-        if (!$areaLayanan) {
-            throw ValidationException::withMessages([
-                'area_layanan_id' => 'Area layanan tidak tersedia.',
-            ]);
-        }
-
+        
         $totalTagihan = 0;
         $totalDurasi = 0;
         $details = [];
@@ -143,23 +119,6 @@ public function store(Request $request)
                 throw ValidationException::withMessages([
                     "layanan.$index.layanan_id" =>
                         'Layanan tidak tersedia.',
-                ]);
-            }
-
-            // Memeriksa kesesuaian jenis properti.
-            $sesuai = DB::table('layanan_jenis_properti')
-                ->where('layanan_id', $layanan->id_layanan)
-                ->where(
-                    'jenis_properti_id',
-                    $validated['jenis_properti_id']
-                )
-                ->exists();
-
-            if (!$sesuai) {
-                throw ValidationException::withMessages([
-                    "layanan.$index.layanan_id" =>
-                        $layanan->nama_layanan .
-                        ' tidak mendukung jenis properti yang dipilih.',
                 ]);
             }
 
@@ -220,7 +179,6 @@ public function store(Request $request)
             'nomor_pemesanan' => 'CC-' . Str::ulid(),
             'pelanggan_id' => $pelangganId,
             'jenis_properti_id' => $validated['jenis_properti_id'],
-            'area_layanan_id' => $validated['area_layanan_id'],
             'alamat_pengerjaan' => $validated['alamat_pengerjaan'],
             'tanggal_jadwal' => $validated['tanggal_jadwal'],
             'jam_mulai' => $validated['jam_mulai'],
@@ -234,14 +192,6 @@ public function store(Request $request)
         $pemesanan->detailPemesanan()->createMany(
             $details
         );
-
-        // Mencatat riwayat status pertama.
-        $pemesanan->riwayatStatus()->create([
-            'status_sebelumnya' => null,
-            'status_baru' => Pemesanan::STATUS_MENUNGGU_VERIFIKASI,
-            'diubah_oleh' => $request->user()->id,
-            'keterangan' => 'Pemesanan dibuat oleh pelanggan.',
-        ]);
 
         return $pemesanan;
     });
@@ -280,16 +230,9 @@ public function store(Request $request)
             ->orderBy('detail_pemesanan.id')
             ->get();
 
-        $riwayatStatus = $pemesanan
-            ->riwayatStatus()
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->get();
-
         return view('pemesanan.show', compact(
             'pemesanan',
             'detailPemesanan',
-            'riwayatStatus'
         ));
     }
 private function formatNominal(int $nominal): string
@@ -318,16 +261,6 @@ private function formatNominal(int $nominal): string
             403
         );
 
-        $pelangganId = DB::table('pelanggan')
-            ->where('user_id', $user->id)
-            ->value('id');
-
-        abort_unless(
-            $pelangganId !== null,
-            403,
-            'Profil pelanggan belum tersedia.'
-        );
-
-        return (int) $pelangganId;
+        return (int) $user->id;
     }
 }
