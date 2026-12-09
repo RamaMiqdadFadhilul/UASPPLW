@@ -8,6 +8,7 @@ use App\Http\Controllers\JenisPropertiController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PelaksanaanPekerjaanController;
 use App\Http\Controllers\PemesananController;
+use App\Http\Controllers\VerifikasiPemesananController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -179,5 +180,32 @@ Route::middleware([
             'show'
         ])->whereNumber('pemesanan')
             ->name('show');
+
+    });
+
+// T2 - Verifikasi Pemesanan
+Route::middleware([
+    'auth',
+    'can:manage-master-data', // sesuaikan dengan nama Gate/Permission admin di proyek Anda
+])->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/verifikasi-pemesanan', [
+            VerifikasiPemesananController::class,
+            'index'
+        ])->name('verifikasi-pemesanan.index');
+
+        Route::get('/verifikasi-pemesanan/{pemesanan}', [
+            VerifikasiPemesananController::class,
+            'show'
+        ])->whereNumber('pemesanan')
+            ->name('verifikasi-pemesanan.show');
+
+        Route::post('/verifikasi-pemesanan/{pemesanan}', [
+            VerifikasiPemesananController::class,
+            'store'
+        ])->whereNumber('pemesanan')
+            ->name('verifikasi-pemesanan.store');
 
     });

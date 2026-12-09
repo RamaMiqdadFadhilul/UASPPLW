@@ -65,6 +65,9 @@
                             <span>Jenis Properti</span>
                         </a>
                     </li>
+                @endif
+
+                @if(Route::has('roles.index'))
                     @can('manage-roles')
                         <li class="sidebar-item {{ request()->routeIs('roles.*') ? 'active' : '' }}">
                             <a href="{{ route('roles.index') }}" class="sidebar-link">
@@ -73,6 +76,25 @@
                             </a>
                         </li>
                     @endcan
+                @endif
+
+                <li class="sidebar-title">Transaksi</li>
+
+                @if(Route::has('admin.verifikasi-pemesanan.index'))
+                    <li class="sidebar-item {{ request()->routeIs('admin.verifikasi-pemesanan.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.verifikasi-pemesanan.index') }}" class="sidebar-link d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="bi bi-clipboard-check-fill"></i>
+                                <span>Verifikasi Pemesanan</span>
+                            </span>
+
+                            @if(($jumlahMenungguVerifikasi ?? 0) > 0)
+                                <span class="badge bg-light-warning text-warning-emphasis rounded-pill">
+                                    {{ $jumlahMenungguVerifikasi }}
+                                </span>
+                            @endif
+                        </a>
+                    </li>
                 @endif
             </ul>
         </div>
