@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RatingUlasanController;
 use App\Http\Controllers\KategoriLayananController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AuthController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\VerifikasiPemesananController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\VerifikasiPembayaranController;
+use App\Http\Controllers\UserController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -252,3 +254,28 @@ Route::middleware([
             ->name('verifikasi-pembayaran.store');
 
     });
+    // Rating dan Ulasan
+Route::middleware([
+    'auth',
+    'can:give-review',
+])->group(function () {
+
+    Route::get(
+        '/pemesanan/{pemesanan}/rating-ulasan',
+        [RatingUlasanController::class, 'create']
+    )->name('rating-ulasan.create');
+
+    Route::post(
+        '/pemesanan/{pemesanan}/rating-ulasan',
+        [RatingUlasanController::class, 'store']
+    )->name('rating-ulasan.store');
+
+// M2 - Master User (Petugas)
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->group(function () {
+    Route::resource('users', UserController::class)
+        ->parameters(['users' => 'user'])
+        ->except(['show']);
+});
