@@ -27,15 +27,15 @@
 
     @php
         $statistics = [
-            ['Total Pesanan', 'bi-receipt', 'primary'],
-            ['Menunggu Verifikasi', 'bi-hourglass-split', 'warning'],
-            ['Menunggu Pembayaran', 'bi-wallet2', 'danger'],
-            ['Dalam Pengerjaan', 'bi-tools', 'info'],
-            ['Pesanan Selesai', 'bi-check-circle', 'success'],
-        ];
+    ['Total Pesanan', 'bi-receipt', 'primary', $stats['total']],
+    ['Menunggu Verifikasi', 'bi-hourglass-split', 'warning', $stats['verifikasi']],
+    ['Menunggu Pembayaran', 'bi-wallet2', 'danger', $stats['pembayaran']],
+    ['Dalam Pengerjaan', 'bi-tools', 'info', $stats['pengerjaan']],
+    ['Pesanan Selesai', 'bi-check-circle', 'success', $stats['selesai']],
+];
     @endphp
 
-    @foreach ($statistics as [$label, $icon, $color])
+   @foreach ($statistics as [$label, $icon, $color, $value])
 
         <div class="col-6 col-md">
 
@@ -50,7 +50,7 @@
 
                     </div>
 
-                    <h3 class="fw-bold">—</h3>
+                  <h3 class="fw-bold">{{ $value ?? '—' }}</h3>
 
                     <small class="text-muted">
                         {{ $label }}

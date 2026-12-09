@@ -82,18 +82,6 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             $table->timestamps();
         });
 
-        Schema::create('pemesanan', function (Blueprint $table) {
-            $table->id();
-            $table->string('nomor_pemesanan')->unique();
-            $table->date('tanggal_jadwal');
-            $table->time('jam_mulai');
-            $table->time('estimasi_selesai');
-            $table->text('alamat_pengerjaan');
-            $table->text('catatan_pelanggan')->nullable();
-            $table->decimal('total_tagihan', 15, 2);
-            $table->string('status_pemesanan');
-            $table->timestamps();
-        });
 
         Schema::create('penugasan', function (Blueprint $table) {
             $table->id();
@@ -140,24 +128,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             $table->timestamps();
         });
 
-        Schema::create(
-            'riwayat_status_pemesanan',
-            function (Blueprint $table) {
-                $table->id();
 
-                $table->foreignId('pemesanan_id')
-                    ->constrained('pemesanan');
-
-                $table->string('status_sebelumnya')->nullable();
-                $table->string('status_baru');
-
-                $table->foreignId('diubah_oleh')
-                    ->constrained('users');
-
-                $table->text('keterangan')->nullable();
-                $table->timestamps();
-            }
-        );
     }
 
     // ==========================================
@@ -190,31 +161,45 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
     }
 
     private function createPemesanan(): int
-    {
-        $id = DB::table('pemesanan')->insertGetId([
-            'nomor_pemesanan' => 'CC-'.Str::ulid(),
-            'tanggal_jadwal' => now()->addDay()->toDateString(),
-            'jam_mulai' => '08:00:00',
-            'estimasi_selesai' => '12:00:00',
-            'alamat_pengerjaan' => 'Surabaya',
-            'catatan_pelanggan' => 'Bersihkan seluruh ruangan.',
-            'total_tagihan' => 500000,
-            'status_pemesanan' => 'Siap Dikerjakan',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+{
+    $pelanggan = $this->createUser('pelanggan');
 
-        DB::table('pembayaran')->insert([
-            'pemesanan_id' => $id,
-            'jenis_pembayaran' => 'DP',
-            'nominal' => 250000,
-            'status_pembayaran' => 'Lunas',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+    $jenisPropertiId = DB::table('jenis_properti')->insertGetId([
+        'nama_jenis' => 'Rumah Testing ' . Str::ulid(),
+        'deskripsi' => 'Properti untuk pengujian T4',
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
 
-        return $id;
-    }
+    $id = DB::table('pemesanan')->insertGetId([
+        'nomor_pemesanan' => 'CC-' . Str::ulid(),
+        'pelanggan_id' => $pelanggan->id,
+        'jenis_properti_id' => $jenisPropertiId,
+        'tanggal_jadwal' => now()->addDay()->toDateString(),
+        'jam_mulai' => '08:00:00',
+        'estimasi_selesai' => now()->addDay()
+            ->setTime(12, 0)
+            ->toDateTimeString(),
+        'alamat_pengerjaan' => 'Surabaya',
+        'catatan_pelanggan' => 'Bersihkan seluruh ruangan.',
+        'total_tagihan' => 500000,
+        'status_pemesanan' => 'Siap Dikerjakan',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    DB::table('pembayaran')->insert([
+        'pemesanan_id' => $id,
+        'jenis_pembayaran' => 'DP',
+        'nominal' => 250000,
+        'status_pembayaran' => 'Lunas',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return $id;
+}
 
     private function createPenugasan(
         int $pemesananId,

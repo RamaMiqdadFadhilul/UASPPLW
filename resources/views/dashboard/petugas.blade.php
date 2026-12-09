@@ -5,7 +5,6 @@
 @section('dashboard-content')
 
 <div class="welcome-banner mb-4">
-
     <span class="badge bg-white text-primary mb-3">
         Petugas
     </span>
@@ -18,7 +17,6 @@
         Kelola penugasan, jadwal kerja, dan
         dokumentasi pekerjaan kamu di CleanCare.
     </p>
-
 </div>
 
 <h5 class="fw-bold mb-3">Ringkasan Pekerjaan</h5>
@@ -27,30 +25,25 @@
 
     @php
         $statistics = [
-            ['Total Penugasan', 'bi-clipboard-check', 'primary'],
-            ['Menunggu Konfirmasi', 'bi-hourglass-split', 'warning'],
-            ['Jadwal Hari Ini / Mendatang', 'bi-calendar-event', 'info'],
-            ['Pekerjaan Berlangsung', 'bi-tools', 'danger'],
-            ['Pekerjaan Selesai', 'bi-check-circle', 'success'],
-        ];
+    ['Total Penugasan', 'bi-clipboard-check', 'primary', $stats['total']],
+    ['Menunggu Konfirmasi', 'bi-hourglass-split', 'warning', $stats['menunggu']],
+    ['Jadwal Hari Ini / Mendatang', 'bi-calendar-event', 'info', $stats['jadwal']],
+    ['Pekerjaan Berlangsung', 'bi-tools', 'danger', $stats['berlangsung']],
+    ['Pekerjaan Selesai', 'bi-check-circle', 'success', $stats['selesai']],
+];
     @endphp
 
-    @foreach ($statistics as [$label, $icon, $color])
+   @foreach ($statistics as [$label, $icon, $color, $value])
 
         <div class="col-6 col-md">
-
             <div class="card dashboard-card">
                 <div class="card-body">
 
-                    <div class="dashboard-icon
-                                bg-{{ $color }}-subtle
-                                text-{{ $color }} mb-3">
-
+                    <div class="dashboard-icon bg-{{ $color }}-subtle text-{{ $color }} mb-3">
                         <i class="bi {{ $icon }}"></i>
-
                     </div>
 
-                    <h3 class="fw-bold">—</h3>
+                  <h3 class="fw-bold">{{ $value ?? '—' }}</h3>
 
                     <small class="text-muted">
                         {{ $label }}
@@ -58,7 +51,6 @@
 
                 </div>
             </div>
-
         </div>
 
     @endforeach
@@ -75,48 +67,48 @@
                 'Penugasan Saya',
                 'Lihat dan respons penugasan dari admin.',
                 'bi-clipboard-check',
-                'primary'
+                'primary',
+                'petugas.pekerjaan.index'
             ],
             [
                 'Jadwal Kerja',
                 'Lihat tanggal dan jam pengerjaan.',
                 'bi-calendar-event',
-                'info'
+                'info',
+                null
             ],
             [
                 'Pelaksanaan Pekerjaan',
                 'Perbarui progres dan dokumentasi pekerjaan.',
                 'bi-tools',
-                'warning'
+                'warning',
+                'petugas.pekerjaan.index'
             ],
             [
                 'Riwayat Pekerjaan',
                 'Lihat seluruh riwayat pekerjaan kamu.',
                 'bi-clock-history',
-                'success'
+                'success',
+                null
             ],
             [
                 'Profil Akun',
                 'Lihat informasi akun dan profil petugas.',
                 'bi-person-circle',
-                'secondary'
+                'secondary',
+                null
             ],
         ];
     @endphp
 
-    @foreach ($menus as [$label, $description, $icon, $color])
+    @foreach ($menus as [$label, $description, $icon, $color, $route])
 
         <div class="col-md-6 col-lg-4">
-
-            <div class="card dashboard-card">
+            <div class="card dashboard-card h-100">
                 <div class="card-body p-4">
 
-                    <div class="dashboard-icon
-                                bg-{{ $color }}-subtle
-                                text-{{ $color }} mb-3">
-
+                    <div class="dashboard-icon bg-{{ $color }}-subtle text-{{ $color }} mb-3">
                         <i class="bi {{ $icon }}"></i>
-
                     </div>
 
                     <h5 class="fw-semibold">{{ $label }}</h5>
@@ -125,13 +117,24 @@
                         {{ $description }}
                     </p>
 
-                    <span class="badge bg-light text-secondary border">
-                        Belum terintegrasi
-                    </span>
+                    @if ($route && Route::has($route))
+
+                        <a href="{{ route($route) }}"
+                           class="btn btn-{{ $color }} btn-sm">
+                            Buka Menu
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+
+                    @else
+
+                        <span class="badge bg-light text-secondary border">
+                            Belum terintegrasi
+                        </span>
+
+                    @endif
 
                 </div>
             </div>
-
         </div>
 
     @endforeach

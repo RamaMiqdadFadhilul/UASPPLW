@@ -11,6 +11,7 @@ use App\Http\Controllers\PelaksanaanPekerjaanController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\VerifikasiPemesananController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\LaporanController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -212,7 +213,7 @@ Route::middleware([
 
     });
 
-    // Rating dan Ulasan
+   // T7 - Rating dan Ulasan
 Route::middleware([
     'auth',
     'can:give-review',
@@ -228,12 +229,50 @@ Route::middleware([
         [RatingUlasanController::class, 'store']
     )->name('rating-ulasan.store');
 
+});
+
 // M2 - Master User (Petugas)
 Route::middleware([
     'auth',
     'can:manage-master-data',
 ])->group(function () {
+
     Route::resource('users', UserController::class)
         ->parameters(['users' => 'user'])
         ->except(['show']);
+
 });
+
+// Laporan Operasional Admin
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->prefix('laporan')
+    ->name('laporan.')
+    ->group(function () {
+
+        // R1 - Laporan Pendapatan
+        Route::get(
+            '/pendapatan',
+            [LaporanController::class, 'pendapatan']
+        )->name('pendapatan');
+
+        // R2 - Laporan Layanan Terpopuler
+        Route::get(
+            '/layanan',
+            [LaporanController::class, 'layanan']
+        )->name('layanan');
+
+        // R3 - Laporan Produktivitas Petugas
+        Route::get(
+            '/produktivitas',
+            [LaporanController::class, 'produktivitas']
+        )->name('produktivitas');
+
+        // R4 - Rekapitulasi Pemesanan
+        Route::get(
+            '/pemesanan',
+            [LaporanController::class, 'pemesanan']
+        )->name('pemesanan');
+
+    });

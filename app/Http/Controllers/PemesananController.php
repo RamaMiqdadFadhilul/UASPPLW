@@ -122,6 +122,22 @@ public function store(Request $request)
                 ]);
             }
 
+            // Validasi kecocokan layanan dengan jenis properti.
+$kompatibel = DB::table('layanan_jenis_properti')
+    ->where('layanan_id', $layanan->id_layanan)
+    ->where(
+        'jenis_properti_id',
+        $validated['jenis_properti_id']
+    )
+    ->exists();
+
+if (!$kompatibel) {
+    throw ValidationException::withMessages([
+        "layanan.$index.layanan_id" =>
+            'Layanan tidak sesuai dengan jenis properti.',
+    ]);
+}
+
             $kuantitas = (int) $item['kuantitas'];
 
             // Nominal dihitung dalam satuan perseratus rupiah.
@@ -189,11 +205,22 @@ public function store(Request $request)
         ]);
 
         // Menyimpan seluruh detail pemesanan.
-        $pemesanan->detailPemesanan()->createMany(
-            $details
-        );
+       $pemesanan->detailPemesanan()->createMany(
+    $details
+);
 
-        return $pemesanan;
+// Mencatat status awal pemesanan.
+DB::table('riwayat_status_pemesanan')->insert([
+    'pemesanan_id' => $pemesanan->id,
+    'status_sebelumnya' => null,
+    'status_baru' => 'Menunggu Verifikasi',
+    'diubah_oleh' => $pelangganId,
+    'keterangan' => 'Pemesanan baru dibuat oleh pelanggan.',
+    'created_at' => now(),
+    'updated_at' => now(),
+]);
+
+return $pemesanan;
     });
 
     return redirect()

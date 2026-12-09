@@ -102,6 +102,39 @@
                         </a>
                     </li>
                 @endif
+                               @can('manage-master-data')
+
+                    <li class="sidebar-title">Laporan Operasional</li>
+
+                    <li class="sidebar-item {{ request()->routeIs('laporan.pendapatan') ? 'active' : '' }}">
+                        <a href="{{ route('laporan.pendapatan') }}" class="sidebar-link">
+                            <i class="bi bi-cash-stack"></i>
+                            <span>Laporan Pendapatan</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item {{ request()->routeIs('laporan.layanan') ? 'active' : '' }}">
+                        <a href="{{ route('laporan.layanan') }}" class="sidebar-link">
+                            <i class="bi bi-bar-chart-fill"></i>
+                            <span>Layanan Terpopuler</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item {{ request()->routeIs('laporan.produktivitas') ? 'active' : '' }}">
+                        <a href="{{ route('laporan.produktivitas') }}" class="sidebar-link">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Produktivitas Petugas</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item {{ request()->routeIs('laporan.pemesanan') ? 'active' : '' }}">
+                        <a href="{{ route('laporan.pemesanan') }}" class="sidebar-link">
+                            <i class="bi bi-receipt"></i>
+                            <span>Rekapitulasi Pemesanan</span>
+                        </a>
+                    </li>
+
+                @endcan
             </ul>
         </div>
     </div>
