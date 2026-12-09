@@ -11,12 +11,21 @@ class Pemesanan extends Model
     protected $table = 'pemesanan';
 
     public const STATUS_MENUNGGU_VERIFIKASI = 'Menunggu Verifikasi';
+    public const STATUS_MENUNGGU_PEMBAYARAN = 'Menunggu Pembayaran';
+    public const STATUS_DITOLAK = 'Ditolak';
+
+    public function verifikasi(): HasMany
+    {
+        return $this->hasMany(
+            VerifikasiPemesanan::class,
+            'pemesanan_id'
+        );
+    }
 
     protected $fillable = [
         'nomor_pemesanan',
         'pelanggan_id',
         'jenis_properti_id',
-        'area_layanan_id',
         'alamat_pengerjaan',
         'tanggal_jadwal',
         'jam_mulai',
@@ -35,7 +44,7 @@ class Pemesanan extends Model
     public function pelanggan(): BelongsTo
     {
         return $this->belongsTo(
-            Pelanggan::class,
+            User::class,
             'pelanggan_id'
         );
     }
@@ -45,14 +54,6 @@ class Pemesanan extends Model
         return $this->belongsTo(
             JenisProperti::class,
             'jenis_properti_id'
-        );
-    }
-
-    public function areaLayanan(): BelongsTo
-    {
-        return $this->belongsTo(
-            AreaLayanan::class,
-            'area_layanan_id'
         );
     }
 
