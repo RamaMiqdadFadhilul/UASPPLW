@@ -5,7 +5,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form method="POST" action="{{ route('layanan.store') }}">
+        <form method="POST" action="{{ route('layanan.store') }}" enctype="multipart/form-data">
             @csrf
             @include('layanan._form')
             <button type="submit" class="btn btn-primary">Simpan</button>

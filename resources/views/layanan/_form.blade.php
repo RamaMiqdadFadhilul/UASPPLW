@@ -59,6 +59,33 @@
     </div>
 </div>
 
+<div class="mb-3">
+    <label for="gambar" class="form-label">Gambar Layanan</label>
+    <input type="file"
+           id="gambar"
+           name="gambar"
+           accept="image/jpeg,image/png,image/webp"
+           class="form-control @error('gambar') is-invalid @enderror">
+    <div class="form-text">Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</div>
+    @error('gambar') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+    @if (!empty($layanan->gambar ?? null))
+        @php
+            $rawGambar = trim((string) $layanan->gambar);
+            $previewUrl = str_starts_with($rawGambar, 'http://') || str_starts_with($rawGambar, 'https://')
+                ? $rawGambar
+                : asset('storage/' . ltrim($rawGambar, '/'));
+        @endphp
+        <div class="mt-2">
+            <div class="small text-muted mb-1">Gambar saat ini:</div>
+            <img src="{{ $previewUrl }}"
+                 alt="Gambar {{ $layanan->nama_layanan ?? 'Layanan' }}"
+                 class="img-thumbnail object-fit-cover"
+                 style="width: 140px; height: 90px;">
+        </div>
+    @endif
+</div>
+
 <div class="form-check mb-3">
     <input type="hidden" name="is_active" value="0">
     <input type="checkbox" class="form-check-input" id="is_active" name="is_active" value="1"

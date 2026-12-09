@@ -5,7 +5,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form method="POST" action="{{ route('layanan.update', $layanan->id_layanan) }}">
+        <form method="POST" action="{{ route('layanan.update', $layanan->id_layanan) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             @include('layanan._form')
