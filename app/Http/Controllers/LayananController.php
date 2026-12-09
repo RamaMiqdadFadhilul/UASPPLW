@@ -8,6 +8,7 @@ use App\Models\KategoriLayanan;
 use App\Models\Layanan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LayananController extends Controller
 {
@@ -37,7 +38,26 @@ class LayananController extends Controller
 
     public function store(StoreLayananRequest $request)
     {
-        Layanan::create($request->validated());
+        // dd([
+        //     'has_file' => $request->hasFile('gambar'),
+        //     'file' => $request->file('gambar'),
+        //     'all_files' => $request->allFiles(),
+        //     'content_type' => $request->header('Content-Type'),
+        // ]);
+        $data = $request->validated();
+
+        if ($request->hasFile('gambar') && !$request->file('gambar')->isValid()) {
+            dd([
+                'error_code'    => $request->file('gambar')->getError(),
+                'error_message' => $request->file('gambar')->getErrorMessage(),
+                'tmp_dir'       => sys_get_temp_dir(),
+            ]);
+        }
+                if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('layanan', 'public');
+        }
+
+        Layanan::create($data);
 
         return redirect()->route('layanan.index')
             ->with('success', 'Layanan berhasil ditambahkan.');
@@ -57,7 +77,17 @@ class LayananController extends Controller
     public function update(UpdateLayananRequest $request, $id)
     {
         $layanan = Layanan::findOrFail($id);
-        $layanan->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('gambar')) {
+            if (!empty($layanan->gambar) && !str_starts_with($layanan->gambar, 'http')) {
+                Storage::disk('public')->delete($layanan->gambar);
+            }
+
+            $data['gambar'] = $request->file('gambar')->store('layanan', 'public');
+        }
+
+        $layanan->update($data);
 
         return redirect()->route('layanan.index')
             ->with('success', 'Layanan berhasil diperbarui.');
@@ -66,12 +96,17 @@ class LayananController extends Controller
     public function destroy($id)
     {
         $layanan = Layanan::findOrFail($id);
+        $oldGambar = $layanan->gambar;
 
         try {
             $layanan->delete();
         } catch (QueryException $e) {
             return redirect()->route('layanan.index')
                 ->with('error', 'Layanan tidak dapat dihapus karena sudah dipakai pada pesanan. Nonaktifkan saja.');
+        }
+
+        if (!empty($oldGambar) && !str_starts_with($oldGambar, 'http')) {
+            Storage::disk('public')->delete($oldGambar);
         }
 
         return redirect()->route('layanan.index')

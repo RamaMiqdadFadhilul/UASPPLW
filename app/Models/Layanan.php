@@ -21,6 +21,7 @@ class Layanan extends Model
         'harga_satuan',
         'satuan_harga',
         'estimasi_durasi',
+        'gambar',
         'is_active',
     ];
 
