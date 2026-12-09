@@ -27,6 +27,7 @@ return new class extends Migration
             $table->decimal('subtotal', 18, 2);
             $table->timestamps();
 
+
             $table->index('pemesanan_id');
             $table->index('layanan_id');
         });
