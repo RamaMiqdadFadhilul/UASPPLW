@@ -102,6 +102,27 @@
                         </a>
                     </li>
                 @endif
+
+                @if(Route::has('admin.verifikasi-pembayaran.index'))
+                    <li class="sidebar-item {{ request()->routeIs('admin.verifikasi-pembayaran.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.verifikasi-pembayaran.index') }}"
+                        class="sidebar-link d-flex justify-content-between align-items-center">
+
+                            <span>
+                                <i class="bi bi-wallet-fill"></i>
+                                <span>Verifikasi Pembayaran</span>
+                            </span>
+
+                            @if(($jumlahMenungguPembayaran ?? 0) > 0)
+                                <span class="badge bg-light-warning text-warning-emphasis rounded-pill">
+                                    {{ $jumlahMenungguPembayaran }}
+                                </span>
+                            @endif
+
+                        </a>
+                    </li>
+                @endif
+
             </ul>
         </div>
     </div>
