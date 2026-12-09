@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RatingUlasanController;
 use App\Http\Controllers\KategoriLayananController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AuthController;
@@ -210,6 +211,22 @@ Route::middleware([
             ->name('verifikasi-pemesanan.store');
 
     });
+
+    // Rating dan Ulasan
+Route::middleware([
+    'auth',
+    'can:give-review',
+])->group(function () {
+
+    Route::get(
+        '/pemesanan/{pemesanan}/rating-ulasan',
+        [RatingUlasanController::class, 'create']
+    )->name('rating-ulasan.create');
+
+    Route::post(
+        '/pemesanan/{pemesanan}/rating-ulasan',
+        [RatingUlasanController::class, 'store']
+    )->name('rating-ulasan.store');
 
 // M2 - Master User (Petugas)
 Route::middleware([

@@ -237,6 +237,101 @@
             </div>
         </div>
 
+        {{-- Rating dan Ulasan --}}
+
+        @can('give-review')
+
+            @if (
+                $pemesanan->status_pemesanan === 'Selesai'
+                && (int) $pemesanan->pelanggan_id === (int) auth()->id()
+            )
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-3">
+                            Rating dan Ulasan
+                        </h5>
+
+                        @if (session('success'))
+
+                            <div class="alert alert-success">
+                                {{ session('success') }}
+                            </div>
+
+                        @endif
+
+                        @if ($pemesanan->ratingUlasan)
+
+                            <div class="mb-3">
+
+                                <div class="text-muted mb-1">
+                                    Rating yang diberikan
+                                </div>
+
+                                <div class="text-warning fs-4">
+
+                                    @for ($i = 1; $i <= 5; $i++)
+
+                                        @if ($i <= $pemesanan->ratingUlasan->rating)
+
+                                            <i class="bi bi-star-fill"></i>
+
+                                        @else
+
+                                            <i class="bi bi-star"></i>
+
+                                        @endif
+
+                                    @endfor
+
+                                </div>
+
+                                <strong>
+                                    {{ $pemesanan->ratingUlasan->rating }}/5
+                                </strong>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <div class="text-muted mb-1">
+                                    Ulasan
+                                </div>
+
+                                <div style="white-space: pre-wrap;">{{ $pemesanan->ratingUlasan->ulasan ?? '-' }}</div>
+
+                            </div>
+
+                            <small class="text-muted">
+                                Diberikan pada
+                                {{ $pemesanan->ratingUlasan->created_at->format('d/m/Y H:i') }}
+                            </small>
+
+                        @else
+
+                            <p class="text-muted">
+                                Berikan penilaian terhadap layanan
+                                CleanCare yang telah selesai.
+                            </p>
+
+                            <a href="{{ route('rating-ulasan.create', $pemesanan->id) }}"
+                               class="btn btn-primary">
+
+                                <i class="bi bi-star me-1"></i>
+                                Berikan Ulasan
+
+                            </a>
+
+                        @endif
+
+                    </div>
+                </div>
+
+            @endif
+
+        @endcan
+
     </div>
 
     {{-- Ringkasan Tagihan --}}
