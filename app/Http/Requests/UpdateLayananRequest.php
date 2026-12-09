@@ -6,7 +6,7 @@ use App\Models\Layanan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class updateLayananRequest extends FormRequest
+class UpdateLayananRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -17,7 +17,7 @@ class updateLayananRequest extends FormRequest
     {
         return [
             'id_kategori'     => 'required|exists:kategori_layanan,id_kategori',
-            'nama_layanan' => [
+            'nama_layanan'    => [
                 'required', 'string', 'max:150',
                 Rule::unique('layanan', 'nama_layanan')
                     ->where('id_kategori', $this->id_kategori)
@@ -27,6 +27,7 @@ class updateLayananRequest extends FormRequest
             'harga_satuan'    => 'required|numeric|min:0|max:9999999999',
             'satuan_harga'    => ['required', Rule::in(Layanan::SATUAN_HARGA)],
             'estimasi_durasi' => 'required|integer|min:1|max:1440',
+            'gambar'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_active'       => 'required|boolean',
         ];
     }
@@ -47,6 +48,9 @@ class updateLayananRequest extends FormRequest
             'estimasi_durasi.integer'  => 'Estimasi durasi harus berupa bilangan bulat (menit).',
             'estimasi_durasi.min'      => 'Estimasi durasi minimal 1 menit.',
             'estimasi_durasi.max'      => 'Estimasi durasi maksimal 1440 menit (24 jam).',
+            'gambar.image'             => 'File yang diunggah harus berupa gambar.',
+            'gambar.mimes'             => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'gambar.max'               => 'Ukuran gambar maksimal 2 MB.',
         ];
     }
 }

@@ -78,6 +78,11 @@ class Pemesanan extends Model
     {
         return $this->hasMany(
             Pembayaran::class,
+
+    public function ratingUlasan(): HasOne
+    {
+        return $this->hasOne(
+            RatingUlasan::class,
             'pemesanan_id'
         );
     }

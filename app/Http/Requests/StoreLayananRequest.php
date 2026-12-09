@@ -8,6 +8,21 @@ use Illuminate\Validation\Rule;
 
 class StoreLayananRequest extends FormRequest
 {
+    // protected function prepareForValidation(): void
+    // {
+    //     $file = $this->file('gambar');
+
+    //     if ($file) {
+    //         dd([
+    //             'file_exists' => true,
+    //             'is_valid' => $file->isValid(),
+    //             'error_code' => $file->getError(),
+    //             'error_message' => $file->getErrorMessage(),
+    //             'tmp_dir' => sys_get_temp_dir(),
+    //             'tmp_writable' => is_writable(sys_get_temp_dir()),
+    //         ]);
+    //     }
+    // }
     public function authorize(): bool
     {
         return true;
@@ -26,6 +41,7 @@ class StoreLayananRequest extends FormRequest
             'harga_satuan'    => 'required|numeric|min:0|max:9999999999',
             'satuan_harga'    => ['required', Rule::in(Layanan::SATUAN_HARGA)],
             'estimasi_durasi' => 'required|integer|min:1|max:1440',
+            'gambar'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_active'       => 'required|boolean',
         ];
     }
@@ -46,6 +62,10 @@ class StoreLayananRequest extends FormRequest
             'estimasi_durasi.integer'  => 'Estimasi durasi harus berupa bilangan bulat (menit).',
             'estimasi_durasi.min'      => 'Estimasi durasi minimal 1 menit.',
             'estimasi_durasi.max'      => 'Estimasi durasi maksimal 1440 menit (24 jam).',
+            'gambar.image'             => 'File yang diunggah harus berupa gambar.',
+            'gambar.mimes'             => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'gambar.max'               => 'Ukuran gambar maksimal 2 MB.',
         ];
     }
 }
+
