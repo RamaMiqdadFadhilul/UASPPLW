@@ -106,6 +106,14 @@
         </div>
     </div>
 
+    <div class="text-center mt-3">
+        <span class="text-muted small">Belum punya akun?</span>
+        <a href="{{ route('register') }}"
+        class="text-decoration-none small fw-semibold">
+            Daftar sekarang
+        </a>
+    </div>
+
     <p class="text-center text-muted small mt-4">
         &copy; {{ date('Y') }} CleanCare.
         All rights reserved.

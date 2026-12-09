@@ -7,7 +7,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -59,6 +61,62 @@ class AuthController extends Controller
         return redirect()
             ->route($this->getDashboardRoute($user))
             ->with('success', 'Login berhasil.');
+    }
+
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password minimal 8 karakter.',
+        ]);
+
+        $pelangganRoleId = Role::query()
+            ->whereRaw('LOWER(nama_role) = ?', ['pelanggan'])
+            ->value('id');
+
+        if (! $pelangganRoleId) {
+            return back()
+                ->withInput($request->only('name', 'email'))
+                ->withErrors([
+                    'email' => 'Role pelanggan belum tersedia di sistem.',
+                ]);
+        }
+
+        $user = DB::transaction(function () use ($validated, $pelangganRoleId) {
+            $attributes = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role_id' => $pelangganRoleId,
+            ];
+
+            if (Schema::hasColumn('users', 'is_active')) {
+                $attributes['is_active'] = true;
+            }
+
+            return User::create($attributes);
+        });
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()
+            ->route($this->getDashboardRoute($user))
+            ->with('success', 'Registrasi berhasil. Selamat datang!');
     }
 
     public function home(Request $request)

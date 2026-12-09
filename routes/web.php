@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RatingUlasanController;
 use App\Http\Controllers\KategoriLayananController;
@@ -83,6 +84,17 @@ Route::middleware('guest')->group(function () {
         'login'
     ])->middleware('throttle:5,1')
         ->name('login.store');
+
+    Route::get('/register', [
+        AuthController::class,
+        'showRegister'
+    ])->name('register');
+
+    Route::post('/register', [
+        AuthController::class,
+        'register'
+    ])->middleware('throttle:10,1')
+        ->name('register.store');
 
 });
 
@@ -192,10 +204,31 @@ Route::middleware([
             ->name('verifikasi-pemesanan.show');
 
         Route::post('/verifikasi-pemesanan/{pemesanan}', [
-            VerifikasiPekerjaanController::class ?? VerifikasiPemesananController::class,
+            VerifikasiPemesananController::class,
             'store'
         ])->whereNumber('pemesanan')
             ->name('verifikasi-pemesanan.store');
+
+    });
+
+// T3 - Penugasan Petugas
+Route::middleware([
+    'auth',
+    'can:manage-master-data',
+])->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get(
+            '/penugasan',
+            [\App\Http\Controllers\PenugasanController::class, 'index']
+        )->name('penugasan.index');
+
+        Route::post(
+            '/penugasan/{pemesanan}',
+            [\App\Http\Controllers\PenugasanController::class, 'store']
+        )->whereNumber('pemesanan')
+            ->name('penugasan.store');
 
     });
 
@@ -251,8 +284,6 @@ Route::middleware([
     });
 
 // T5 - Upload Pembayaran Pelanggan
-// Rating dan Ulasan
-    // T1 - Upload Pembayaran Pelanggan
 Route::middleware([
     'auth',
     'can:make-booking',
@@ -344,28 +375,3 @@ Route::middleware([
         )->name('pemesanan');
 
     });
-// T3 - Penugasan Petugas
-Route::middleware([
-    'auth',
-    'can:manage-master-data',
-])->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-
-        Route::get(
-            '/penugasan',
-            [\App\Http\Controllers\PenugasanController::class, 'index']
-        )->name('penugasan.index');
-
-        Route::post(
-            '/penugasan/{pemesanan}',
-            [\App\Http\Controllers\PenugasanController::class, 'store']
-        )->whereNumber('pemesanan')
-            ->name('penugasan.store');
-
-    });
-])->group(function () {
-    Route::resource('users', UserController::class)
-        ->parameters(['users' => 'user'])
-        ->except(['show']);
-});
