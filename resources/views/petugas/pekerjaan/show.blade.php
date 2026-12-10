@@ -2,6 +2,103 @@
 
 @section('title', 'Detail Pekerjaan')
 
+@push('styles')
+<style>
+    .job-stepper {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin: 12px 0 8px;
+    }
+
+    .job-step-item {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .job-step-header {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .job-step-header::before,
+    .job-step-header::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        height: 4px;
+        transform: translateY(-50%);
+        background-color: #dee2e6;
+        z-index: 1;
+    }
+
+    .job-step-header::before {
+        left: 0;
+        right: 50%;
+    }
+
+    .job-step-header::after {
+        left: 50%;
+        right: 0;
+    }
+
+    .job-step-item:first-child .job-step-header::before,
+    .job-step-item:last-child .job-step-header::after {
+        display: none;
+    }
+
+    .job-step-item.is-completed .job-step-header::before,
+    .job-step-item.is-completed .job-step-header::after,
+    .job-step-item.is-active .job-step-header::before {
+        background-color: #0d6efd;
+    }
+
+    .job-step-circle {
+        position: relative;
+        z-index: 2;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.95rem;
+        background-color: #adb5bd;
+        color: #ffffff;
+    }
+
+    .job-step-item.is-completed .job-step-circle,
+    .job-step-item.is-active .job-step-circle {
+        background-color: #0d6efd;
+        color: #ffffff;
+    }
+
+    .job-step-item.is-active .job-step-circle {
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.16);
+    }
+
+    .job-step-label {
+        margin-top: 10px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #6c757d;
+        padding: 0 6px;
+    }
+
+    .job-step-item.is-completed .job-step-label,
+    .job-step-item.is-active .job-step-label {
+        color: #212529;
+    }
+</style>
+@endpush
+
 @section('work-content')
 
 @php
@@ -157,13 +254,24 @@
                 </h5>
 
                 @php
-                    $orderDone = in_array($pemesanan->status_pemesanan, ['Siap Dikerjakan', 'Dalam Pengerjaan', 'Selesai'], true);
                     $assignmentDone = in_array($tugas->status_penugasan, ['Diterima', 'Dalam Pengerjaan', 'Selesai'], true);
                     $workStatus = $pekerjaan->status_pekerjaan;
-                    $workDone = $workStatus === 'Selesai';
-                    $workStarted = in_array($workStatus, ['Menuju Lokasi', 'Dalam Pengerjaan', 'Selesai'], true);
                     $rejected = in_array($tugas->status_penugasan, ['Ditolak'], true)
                         || in_array($pemesanan->status_pemesanan, ['Ditolak', 'Dibatalkan'], true);
+
+                    $currentStep = match ($workStatus) {
+                        'Selesai' => 4,
+                        'Dalam Pengerjaan' => 3,
+                        'Menuju Lokasi' => 2,
+                        default => $assignmentDone ? 2 : 1,
+                    };
+
+                    $steps = [
+                        1 => 'Menunggu',
+                        2 => 'Menuju Lokasi',
+                        3 => 'Dikerjakan',
+                        4 => 'Selesai',
+                    ];
                 @endphp
 
                 @if ($rejected)
@@ -172,50 +280,20 @@
                         Proses pekerjaan tidak dapat dilanjutkan karena status pemesanan atau penugasan ditolak/dibatalkan.
                     </div>
                 @else
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-semibold text-muted">Progres keseluruhan</span>
-                            <span class="small fw-bold">{{ $workDone ? '100' : ($workStarted ? '75' : ($assignmentDone ? '50' : ($orderDone ? '25' : '0'))) }}%</span>
-                        </div>
-                        <div class="progress" role="progressbar"
-                             aria-label="Progres pekerjaan"
-                             aria-valuenow="{{ $workDone ? 100 : ($workStarted ? 75 : ($assignmentDone ? 50 : ($orderDone ? 25 : 0))) }}"
-                             aria-valuemin="0" aria-valuemax="100" style="height: 12px;">
-                            <div class="progress-bar {{ $workDone ? 'bg-success' : 'bg-primary' }}"
-                                 style="width: {{ $workDone ? 100 : ($workStarted ? 75 : ($assignmentDone ? 50 : ($orderDone ? 25 : 0))) }}%"></div>
-                        </div>
-                    </div>
+                    <div class="job-stepper">
+                        @foreach ($steps as $stepNumber => $stepLabel)
+                            @php
+                                $isCompleted = $stepNumber < $currentStep;
+                                $isActive = $stepNumber === $currentStep;
+                            @endphp
 
-                    <div class="d-flex flex-column gap-3">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="fw-semibold"><i class="bi bi-receipt me-2 text-primary"></i>Pemesanan</span>
-                                <span class="badge {{ $orderDone ? 'bg-success' : 'bg-secondary' }}">{{ $pemesanan->status_pemesanan }}</span>
+                            <div class="job-step-item {{ $isCompleted ? 'is-completed' : '' }} {{ $isActive ? 'is-active' : '' }}">
+                                <div class="job-step-header">
+                                    <div class="job-step-circle">{{ $stepNumber }}</div>
+                                </div>
+                                <div class="job-step-label">{{ $stepLabel }}</div>
                             </div>
-                            <div class="progress" style="height: 7px;">
-                                <div class="progress-bar {{ $orderDone ? 'bg-success' : 'bg-primary' }}" style="width: {{ $orderDone ? 100 : 0 }}%"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="fw-semibold"><i class="bi bi-person-check me-2 text-primary"></i>Penugasan</span>
-                                <span class="badge {{ $assignmentDone ? 'bg-success' : 'bg-secondary' }}">{{ $tugas->status_penugasan }}</span>
-                            </div>
-                            <div class="progress" style="height: 7px;">
-                                <div class="progress-bar {{ $assignmentDone ? 'bg-success' : 'bg-primary' }}" style="width: {{ $assignmentDone ? 100 : 0 }}%"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="fw-semibold"><i class="bi bi-tools me-2 text-primary"></i>Pekerjaan</span>
-                                <span class="badge {{ $workDone ? 'bg-success' : ($workStarted ? 'bg-primary' : 'bg-secondary') }}">{{ $workStatus }}</span>
-                            </div>
-                            <div class="progress" style="height: 7px;">
-                                <div class="progress-bar {{ $workDone ? 'bg-success' : 'bg-primary' }}" style="width: {{ $workDone ? 100 : ($workStarted ? 60 : 0) }}%"></div>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
                 @endif
 
