@@ -38,7 +38,7 @@ class VerifikasiPemesananController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('verifikasi-pemesanan.index', compact('pemesanan', 'search'));
+        return view('admin.transaksi.verifikasi-pemesanan.index', compact('pemesanan', 'search'));
     }
 
     public function show(Pemesanan $pemesanan): View
@@ -50,7 +50,7 @@ class VerifikasiPemesananController extends Controller
             'verifikasi',
         ]);
 
-        return view('verifikasi-pemesanan.show', compact('pemesanan'));
+        return view('admin.transaksi.verifikasi-pemesanan.show', compact('pemesanan'));
     }
 
     public function store(VerifikasiPemesananRequest $request, Pemesanan $pemesanan): RedirectResponse
