@@ -14,7 +14,7 @@
             <form method="POST" action="{{ route('users.update', $user) }}">
                 @csrf
                 @method('PUT')
-                @include('users._form', ['user' => $user, 'isEdit' => true])
+                @include('admin.master.users._form', ['user' => $user, 'isEdit' => true])
 
                 <button type="submit" class="btn btn-primary">Update</button>
                 <a href="{{ route('users.index') }}" class="btn btn-light">Batal</a>
