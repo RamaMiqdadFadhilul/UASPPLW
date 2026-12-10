@@ -17,12 +17,12 @@ class JenisPropertiController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('jenis_properti.index', compact('jenisProperti'));
+        return view('admin.master.jenis-properti.index', compact('jenisProperti'));
     }
 
     public function create()
     {
-        return view('jenis_properti.create');
+        return view('admin.master.jenis-properti.create');
     }
 
     public function store(Request $request)
@@ -42,7 +42,7 @@ class JenisPropertiController extends Controller
 
     public function edit(JenisProperti $jenis_properti)
     {
-        return view('jenis_properti.edit', [
+        return view('admin.master.jenis-properti.edit', [
             'properti' => $jenis_properti
         ]);
     }
