@@ -240,6 +240,38 @@
             </div>
         </div>
 
+        {{-- Dokumentasi Hasil Pekerjaan --}}
+        @if ($dokumentasi->isNotEmpty())
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-1">Dokumentasi Pekerjaan</h5>
+                    <p class="text-muted small mb-3">Foto kondisi sebelum dan sesudah dikerjakan oleh petugas.</p>
+                    <div class="row g-3">
+                        @foreach ($dokumentasi as $foto)
+                            <div class="col-12 col-sm-6">
+                                <a href="{{ route('pemesanan.photo', [$pemesanan->id, $foto->id]) }}" target="_blank" rel="noopener noreferrer">
+                                    <img src="{{ route('pemesanan.photo', [$pemesanan->id, $foto->id]) }}"
+                                         alt="Foto {{ $foto->jenis_foto }} pekerjaan"
+                                         class="w-100 rounded border"
+                                         loading="lazy"
+                                         style="height: 220px; object-fit: cover;">
+                                </a>
+                                <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+                                    <span class="badge {{ $foto->jenis_foto === 'sesudah' ? 'text-bg-success' : 'text-bg-primary' }}">
+                                        Foto {{ ucfirst($foto->jenis_foto) }}
+                                    </span>
+                                    <small class="text-muted">{{ \Carbon\Carbon::parse($foto->created_at)->format('d/m/Y H:i') }}</small>
+                                </div>
+                                @if ($foto->keterangan)
+                                    <p class="small text-muted mt-1 mb-0">{{ $foto->keterangan }}</p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- Rating dan Ulasan --}}
 
         @can('give-review')
