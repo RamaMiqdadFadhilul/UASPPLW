@@ -176,12 +176,12 @@ Pastikan environment testing menggunakan database pengujian terpisah. Jangan men
 
 Lengkapi nama anggota dan tanggung jawab sesuai pembagian kerja kelompok.
 
-| Nama | Tanggung jawab |
+| Nama | NIM | Tanggung jawab |
 |---|---|
-| Isi nama anggota 1 | Isi tanggung jawab |
-| Isi nama anggota 2 | Isi tanggung jawab |
-| Isi nama anggota 3 | Isi tanggung jawab |
+| Nurzavi Ananda Putra        | 434251131 | Isi tanggung jawab |
+| RAKHMAT FAIZ FATHOHA RAMSYA | 434251134 | Isi tanggung jawab |
+| Rama Miqdad Fadhilul Umam   | 434251135 | Isi tanggung jawab |
+| Zayyan Ahmad Dzaki Wibowo   | 434251145 | Isi tanggung jawab |
 
 ## ERD
 
-Dokumentasi ERD perlu dilampirkan oleh tim berdasarkan skema database hasil migration terkini. Pastikan diagram mencakup tabel master, pemesanan dan detailnya, verifikasi, pembayaran, penugasan, pekerjaan, dokumentasi, serta relasi pendukung.
