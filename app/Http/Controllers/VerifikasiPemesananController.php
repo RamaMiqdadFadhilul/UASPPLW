@@ -38,7 +38,22 @@ class VerifikasiPemesananController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('verifikasi-pemesanan.index', compact('pemesanan', 'search'));
+        $riwayat = VerifikasiPemesanan::query()
+    ->with(['pemesanan.pelanggan', 'pemesanan.jenisProperti', 'admin'])
+    ->when($search->isNotEmpty(), function ($query) use ($search) {
+        $query->whereHas('pemesanan', function ($sub) use ($search) {
+            $sub->where('nomor_pemesanan', 'ilike', "%{$search}%")
+                ->orWhere('alamat_pengerjaan', 'ilike', "%{$search}%")
+                ->orWhereHas('pelanggan', function ($q) use ($search) {
+                    $q->where('name', 'ilike', "%{$search}%");
+                });
+        });
+    })
+    ->orderByDesc('waktu_verifikasi')
+    ->paginate(10, ['*'], 'riwayat_page')
+    ->withQueryString();
+
+        return view('verifikasi-pemesanan.index', compact('pemesanan', 'search', 'riwayat'));
     }
 
     public function show(Pemesanan $pemesanan): View

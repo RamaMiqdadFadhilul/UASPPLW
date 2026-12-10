@@ -16,6 +16,7 @@ use App\Http\Controllers\VerifikasiPembayaranController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\Admin\PenugasanController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -256,6 +257,8 @@ Route::middleware([
             '/penugasan',
             [\App\Http\Controllers\PenugasanController::class, 'index']
         )->name('penugasan.index');
+
+        Route::get('/penugasan/{pemesanan}', [\App\Http\Controllers\PenugasanController::class, 'show'])->name('penugasan.show');
 
         Route::post(
             '/penugasan/{pemesanan}',

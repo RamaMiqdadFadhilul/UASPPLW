@@ -33,8 +33,28 @@ class VerifikasiPembayaranController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $riwayat = Pembayaran::with([
+            'pemesanan.pelanggan',
+            'pemesanan.jenisProperti',
+            'verifikator',
+        ])
+        ->whereIn('status_pembayaran', ['Lunas', 'Ditolak'])
+        ->when($search, function ($query, $search) {
+            $query->whereHas('pemesanan', function ($q) use ($search) {
+                $q->where('nomor_pemesanan', 'ilike', "%{$search}%")
+                    ->orWhereHas('pelanggan', function ($pelanggan) use ($search) {
+                        $pelanggan->where('name', 'ilike', "%{$search}%");
+                    });
+            });
+        })
+        ->orderByDesc('waktu_verifikasi')
+        ->paginate(10, ['*'], 'riwayat_page')
+        ->withQueryString();
+ 
+
         return view('verifikasi-pembayaran.index', compact(
             'pembayaran',
+            'riwayat',
             'search'
         ));
     }

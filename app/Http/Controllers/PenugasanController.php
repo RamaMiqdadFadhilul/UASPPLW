@@ -51,10 +51,30 @@ class PenugasanController extends Controller
             ->get()
             ->groupBy('pemesanan_id');
 
+        $riwayat = DB::table('penugasan as t')
+        ->join('pemesanan as p', 'p.id', '=', 't.pemesanan_id')
+        ->join('users as u', 'u.id', '=', 'p.pelanggan_id')
+        ->join('petugas as pt', 'pt.id', '=', 't.petugas_id')
+        ->leftJoin('users as a', 'a.id', '=', 't.admin_id')
+        ->select(
+            't.id',
+            't.status_penugasan',
+            't.waktu_penugasan',
+            'p.nomor_pemesanan',
+            'p.tanggal_jadwal',
+            'p.jam_mulai',
+            'u.name as pelanggan',
+            'pt.nama_lengkap as petugas',
+            'a.name as admin'
+        )
+        ->orderByDesc('t.waktu_penugasan')
+        ->paginate(10, ['*'], 'riwayat_page');
+
         return view('penugasan.index', compact(
             'pemesanan',
             'petugas',
-            'penugasan'
+            'penugasan',
+            'riwayat'
         ));
     }
 
