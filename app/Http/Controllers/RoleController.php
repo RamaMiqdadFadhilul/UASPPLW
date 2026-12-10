@@ -43,7 +43,7 @@ class RoleController extends Controller
 
         Role::create($validated);
 
-        return redirect()->route('admin.master.roles.index')
+        return redirect()->route('roles.index')
             ->with('success', 'Role berhasil ditambahkan.');
     }
 
@@ -64,7 +64,7 @@ class RoleController extends Controller
 
         $role->update($validated);
 
-        return redirect()->route('admin.master.roles.index')
+        return redirect()->route('roles.index')
             ->with('success', 'Role berhasil diperbarui.');
     }
 
@@ -97,7 +97,7 @@ class RoleController extends Controller
             throw $e;
         }
 
-        return redirect()->route('admin.master.roles.index')
+        return redirect()->route('roles.index')
             ->with('success', 'Role berhasil dihapus.');
     }
 
