@@ -21,8 +21,9 @@ class PelaksanaanPekerjaanController extends Controller
     public function index(Request $request)
     {
         $petugasId = $this->getPetugasId($request);
+        $filter = $request->string('filter')->toString();
 
-        $penugasan = DB::table('penugasan as t')
+        $query = DB::table('penugasan as t')
             ->join(
                 'pemesanan as p',
                 'p.id',
@@ -44,13 +45,41 @@ class PelaksanaanPekerjaanController extends Controller
                 'p.alamat_pengerjaan',
                 'p.status_pemesanan',
                 'j.status_pekerjaan'
-            )
-            ->orderByDesc('t.id')
-            ->paginate(10);
+            );
+
+        if ($filter === 'penugasan') {
+            $query->whereIn('t.status_penugasan', [
+                'Menunggu Konfirmasi',
+                'Diterima',
+            ])->orderByDesc('t.id');
+        } elseif ($filter === 'jadwal') {
+            $query->whereNotIn('t.status_penugasan', [
+                'Ditolak',
+                'Dibatalkan',
+                'Selesai',
+            ])
+                ->orderBy('p.tanggal_jadwal')
+                ->orderBy('p.jam_mulai');
+        } elseif ($filter === 'pelaksanaan') {
+            $query->whereIn('t.status_penugasan', [
+                'Diterima',
+                'Dalam Pengerjaan',
+            ])->orderByDesc('t.id');
+        } elseif ($filter === 'riwayat') {
+            $query->whereIn('t.status_penugasan', [
+                'Selesai',
+                'Ditolak',
+                'Dibatalkan',
+            ])->orderByDesc('t.id');
+        } else {
+            $query->orderByDesc('t.id');
+        }
+
+        $penugasan = $query->paginate(10)->withQueryString();
 
         return view(
             'petugas.pekerjaan.index',
-            compact('penugasan')
+            compact('penugasan', 'filter')
         );
     }
 

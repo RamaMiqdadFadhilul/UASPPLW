@@ -19,6 +19,18 @@ use App\Http\Controllers\LaporanController;
 
 // Halaman Publik
 Route::get('/', function () {
+    $user = auth()->user();
+
+    if ($user) {
+        if ($user->can('perform-service')) {
+            return redirect()->route('petugas.dashboard');
+        }
+
+        if ($user->can('manage-master-data')) {
+            return redirect()->route('dashboard');
+        }
+    }
+
     $kategoriLayanan = DB::table('kategori_layanan')
         ->where('is_active', true)
         ->orderBy('nama_kategori')

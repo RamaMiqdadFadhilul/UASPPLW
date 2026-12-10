@@ -10,52 +10,62 @@ use Illuminate\Validation\Rules\Password;
 
 class UserSettingController extends Controller
 {
+    private function isPetugas($user): bool
+    {
+        return $user->can('perform-service');
+    }
+
     public function index(Request $request)
     {
         $user = $request->user();
         abort_unless($user->is_active, 403);
 
+        $isPetugas = $this->isPetugas($user);
         $jenisPropertiList = collect();
-        if (Schema::hasTable('jenis_properti')) {
-            $query = DB::table('jenis_properti')
-                ->select('id', 'nama_jenis', 'deskripsi');
-
-            if (Schema::hasColumn('jenis_properti', 'is_active')) {
-                $query->where('is_active', true);
-            }
-
-            $jenisPropertiList = $query->orderBy('nama_jenis')->get();
-        }
-
         $alamatList = collect();
-        if (Schema::hasTable('alamat_pelanggan')) {
-            $alamatQuery = DB::table('alamat_pelanggan as ap');
 
-            if (Schema::hasTable('jenis_properti') && Schema::hasColumn('alamat_pelanggan', 'jenis_properti_id')) {
-                $alamatQuery
-                    ->leftJoin('jenis_properti as jp', 'jp.id', '=', 'ap.jenis_properti_id')
-                    ->select(
-                        'ap.*',
-                        DB::raw('COALESCE(jp.nama_jenis, ap.label_alamat) as label_tampil')
-                    );
-            } else {
-                $alamatQuery->select(
-                    'ap.*',
-                    DB::raw('ap.label_alamat as label_tampil')
-                );
+        if (! $isPetugas) {
+            if (Schema::hasTable('jenis_properti')) {
+                $query = DB::table('jenis_properti')
+                    ->select('id', 'nama_jenis', 'deskripsi');
+
+                if (Schema::hasColumn('jenis_properti', 'is_active')) {
+                    $query->where('is_active', true);
+                }
+
+                $jenisPropertiList = $query->orderBy('nama_jenis')->get();
             }
 
-            $alamatList = $alamatQuery
-                ->where('ap.user_id', $user->id)
-                ->orderByDesc('ap.is_default')
-                ->orderByDesc('ap.id')
-                ->get();
+            if (Schema::hasTable('alamat_pelanggan')) {
+                $alamatQuery = DB::table('alamat_pelanggan as ap');
+
+                if (Schema::hasTable('jenis_properti') && Schema::hasColumn('alamat_pelanggan', 'jenis_properti_id')) {
+                    $alamatQuery
+                        ->leftJoin('jenis_properti as jp', 'jp.id', '=', 'ap.jenis_properti_id')
+                        ->select(
+                            'ap.*',
+                            DB::raw('COALESCE(jp.nama_jenis, ap.label_alamat) as label_tampil')
+                        );
+                } else {
+                    $alamatQuery->select(
+                        'ap.*',
+                        DB::raw('ap.label_alamat as label_tampil')
+                    );
+                }
+
+                $alamatList = $alamatQuery
+                    ->where('ap.user_id', $user->id)
+                    ->orderByDesc('ap.is_default')
+                    ->orderByDesc('ap.id')
+                    ->get();
+            }
         }
 
         return view('shared.account.setting', compact(
             'user',
             'jenisPropertiList',
-            'alamatList'
+            'alamatList',
+            'isPetugas'
         ));
     }
 
@@ -64,20 +74,39 @@ class UserSettingController extends Controller
         $user = $request->user();
         abort_unless($user->is_active, 403);
 
-        $validated = $request->validate([
+        $isPetugas = $this->isPetugas($user);
+
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
-        ], [
+        ];
+
+        $messages = [
             'name.required' => 'Nama lengkap wajib diisi.',
-            'no_hp.regex' => 'Format nomor HP tidak valid.',
-        ]);
+        ];
 
-        $user->update([
+        if (! $isPetugas) {
+            $rules['no_hp'] = ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'];
+            $messages['no_hp.regex'] = 'Format nomor HP tidak valid.';
+        }
+
+        $validated = $request->validate($rules, $messages);
+
+        $payload = [
             'name' => $validated['name'],
-            'no_hp' => $validated['no_hp'] ?? null,
-        ]);
+        ];
 
-        return back()->with('success', 'Profil dan nomor HP berhasil diperbarui.');
+        if (! $isPetugas) {
+            $payload['no_hp'] = $validated['no_hp'] ?? null;
+        }
+
+        $user->update($payload);
+
+        return back()->with(
+            'success',
+            $isPetugas
+                ? 'Profil berhasil diperbarui.'
+                : 'Profil dan nomor HP berhasil diperbarui.'
+        );
     }
 
     public function updatePassword(Request $request)
@@ -106,7 +135,7 @@ class UserSettingController extends Controller
     public function storeAlamat(Request $request)
     {
         $user = $request->user();
-        abort_unless($user->is_active, 403);
+        abort_unless($user->is_active && ! $this->isPetugas($user), 403);
 
         $hasJenisProperti = Schema::hasTable('jenis_properti');
 
@@ -186,7 +215,7 @@ class UserSettingController extends Controller
     public function setDefaultAlamat(Request $request, int $alamat)
     {
         $user = $request->user();
-        abort_unless($user->is_active, 403);
+        abort_unless($user->is_active && ! $this->isPetugas($user), 403);
 
         $target = DB::table('alamat_pelanggan')
             ->where('id', $alamat)
@@ -217,7 +246,7 @@ class UserSettingController extends Controller
     public function destroyAlamat(Request $request, int $alamat)
     {
         $user = $request->user();
-        abort_unless($user->is_active, 403);
+        abort_unless($user->is_active && ! $this->isPetugas($user), 403);
 
         DB::transaction(function () use ($user, $alamat) {
             $deleted = DB::table('alamat_pelanggan')
