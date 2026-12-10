@@ -57,7 +57,7 @@ class PemesananController extends Controller
         }
 
         $pemesanan = $query
-            ->with('detailPemesanan')
+            ->with('detailPemesanan.layanan')
             ->latest('created_at')
             ->orderByDesc('id')
             ->paginate(8)
