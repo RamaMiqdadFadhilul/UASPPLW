@@ -156,51 +156,68 @@
                     Status Pekerjaan
                 </h5>
 
-                <div class="row g-3">
+                @php
+                    $orderDone = in_array($pemesanan->status_pemesanan, ['Siap Dikerjakan', 'Dalam Pengerjaan', 'Selesai'], true);
+                    $assignmentDone = in_array($tugas->status_penugasan, ['Diterima', 'Dalam Pengerjaan', 'Selesai'], true);
+                    $workStatus = $pekerjaan->status_pekerjaan;
+                    $workDone = $workStatus === 'Selesai';
+                    $workStarted = in_array($workStatus, ['Menuju Lokasi', 'Dalam Pengerjaan', 'Selesai'], true);
+                    $rejected = in_array($tugas->status_penugasan, ['Ditolak'], true)
+                        || in_array($pemesanan->status_pemesanan, ['Ditolak', 'Dibatalkan'], true);
+                @endphp
 
-                    <div class="col-md-4">
-                        <div class="border rounded p-3 h-100">
-
-                            <small class="text-muted">
-                                Pemesanan
-                            </small>
-
-                            <div class="fw-semibold mt-2">
-                                {{ $pemesanan->status_pemesanan }}
-                            </div>
-
+                @if ($rejected)
+                    <div class="alert alert-danger mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Proses pekerjaan tidak dapat dilanjutkan karena status pemesanan atau penugasan ditolak/dibatalkan.
+                    </div>
+                @else
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-semibold text-muted">Progres keseluruhan</span>
+                            <span class="small fw-bold">{{ $workDone ? '100' : ($workStarted ? '75' : ($assignmentDone ? '50' : ($orderDone ? '25' : '0'))) }}%</span>
+                        </div>
+                        <div class="progress" role="progressbar"
+                             aria-label="Progres pekerjaan"
+                             aria-valuenow="{{ $workDone ? 100 : ($workStarted ? 75 : ($assignmentDone ? 50 : ($orderDone ? 25 : 0))) }}"
+                             aria-valuemin="0" aria-valuemax="100" style="height: 12px;">
+                            <div class="progress-bar {{ $workDone ? 'bg-success' : 'bg-primary' }}"
+                                 style="width: {{ $workDone ? 100 : ($workStarted ? 75 : ($assignmentDone ? 50 : ($orderDone ? 25 : 0))) }}%"></div>
                         </div>
                     </div>
 
-                    <div class="col-md-4">
-                        <div class="border rounded p-3 h-100">
-
-                            <small class="text-muted">
-                                Penugasan
-                            </small>
-
-                            <div class="fw-semibold mt-2">
-                                {{ $tugas->status_penugasan }}
+                    <div class="d-flex flex-column gap-3">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold"><i class="bi bi-receipt me-2 text-primary"></i>Pemesanan</span>
+                                <span class="badge {{ $orderDone ? 'bg-success' : 'bg-secondary' }}">{{ $pemesanan->status_pemesanan }}</span>
                             </div>
+                            <div class="progress" style="height: 7px;">
+                                <div class="progress-bar {{ $orderDone ? 'bg-success' : 'bg-primary' }}" style="width: {{ $orderDone ? 100 : 0 }}%"></div>
+                            </div>
+                        </div>
 
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold"><i class="bi bi-person-check me-2 text-primary"></i>Penugasan</span>
+                                <span class="badge {{ $assignmentDone ? 'bg-success' : 'bg-secondary' }}">{{ $tugas->status_penugasan }}</span>
+                            </div>
+                            <div class="progress" style="height: 7px;">
+                                <div class="progress-bar {{ $assignmentDone ? 'bg-success' : 'bg-primary' }}" style="width: {{ $assignmentDone ? 100 : 0 }}%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold"><i class="bi bi-tools me-2 text-primary"></i>Pekerjaan</span>
+                                <span class="badge {{ $workDone ? 'bg-success' : ($workStarted ? 'bg-primary' : 'bg-secondary') }}">{{ $workStatus }}</span>
+                            </div>
+                            <div class="progress" style="height: 7px;">
+                                <div class="progress-bar {{ $workDone ? 'bg-success' : 'bg-primary' }}" style="width: {{ $workDone ? 100 : ($workStarted ? 60 : 0) }}%"></div>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="col-md-4">
-                        <div class="border rounded p-3 h-100">
-
-                            <small class="text-muted">
-                                Pekerjaan
-                            </small>
-
-                            <div class="fw-semibold mt-2">
-                                {{ $pekerjaan->status_pekerjaan }}
-                            </div>
-
-                        </div>
-                    </div>
-
-                </div>
+                @endif
 
                 @if ($tugas->alasan_penolakan)
 
