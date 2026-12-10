@@ -38,7 +38,7 @@ class RatingUlasanController extends Controller
             'Pemesanan sudah diberikan ulasan.'
         );
 
-        return view('rating_ulasan.create', compact('pemesanan'));
+        return view('pelanggan.rating-ulasan.create', compact('pemesanan'));
     }
 
     public function store(Request $request, Pemesanan $pemesanan)

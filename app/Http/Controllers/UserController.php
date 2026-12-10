@@ -66,14 +66,14 @@ class UserController extends Controller
             ->withQueryString();
 
         return view(
-            'users.index',
+            'admin.master.users.index',
             compact('users', 'search')
         );
     }
 
     public function create(): View
     {
-        return view('users.create');
+        return view('admin.master.users.create');
     }
 
     public function store(
@@ -116,7 +116,7 @@ class UserController extends Controller
         $this->ensurePetugasUser($user);
 
         return view(
-            'users.edit',
+            'admin.master.users.edit',
             compact('user')
         );
     }

@@ -98,8 +98,8 @@
                         Data Master
                     </li>
 
-                    <li class="sidebar-item {{ request()->is('kategori-layanan*') ? 'active' : '' }}">
-                        <a href="/kategori-layanan"
+                    <li class="sidebar-item {{ request()->routeIs('kategori-layanan.*') ? 'active' : '' }}">
+                        <a href="{{ route('kategori-layanan.index') }}"
                            class="sidebar-link">
 
                             <i class="bi bi-tags-fill"></i>
@@ -108,8 +108,8 @@
                         </a>
                     </li>
 
-                    <li class="sidebar-item {{ request()->is('layanan*') ? 'active' : '' }}">
-                        <a href="/layanan"
+                    <li class="sidebar-item {{ request()->routeIs('layanan.*') ? 'active' : '' }}">
+                        <a href="{{ route('layanan.index') }}"
                            class="sidebar-link">
 
                             <i class="bi bi-brush-fill"></i>
@@ -225,15 +225,17 @@
 
                     @endif
 
+                    {{-- Penugasan Petugas --}}
                     @if (Route::has('admin.penugasan.index'))
-    <li class="sidebar-item {{ request()->routeIs('admin.penugasan.*') ? 'active' : '' }}">
-        <a href="{{ route('admin.penugasan.index') }}" class="sidebar-link">
-            <i class="bi bi-person-check-fill"></i>
-            <span>Penugasan Petugas</span>
-        </a>
-    </li>
-@endif
-{{-- LAPORAN OPERASIONAL --}}
+                        <li class="sidebar-item {{ request()->routeIs('admin.penugasan.*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.penugasan.index') }}" class="sidebar-link">
+                                <i class="bi bi-person-check-fill"></i>
+                                <span>Penugasan Petugas</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    {{-- LAPORAN OPERASIONAL --}}
                     <li class="sidebar-title">
                         Laporan Operasional
                     </li>

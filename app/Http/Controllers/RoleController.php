@@ -29,12 +29,12 @@ class RoleController extends Controller
         ->paginate(10)
         ->withQueryString();
 
-    return view('roles.index', compact('roles', 'search'));
+    return view('admin.master.roles.index', compact('roles', 'search'));
 }
 
     public function create()
     {
-        return view('roles.create');
+        return view('admin.master.roles.create');
     }
 
     public function store(Request $request)
@@ -49,7 +49,7 @@ class RoleController extends Controller
 
     public function edit(Role $role)
     {
-        return view('roles.edit', compact('role'));
+        return view('admin.master.roles.edit', compact('role'));
     }
 
     public function update(Request $request, Role $role)

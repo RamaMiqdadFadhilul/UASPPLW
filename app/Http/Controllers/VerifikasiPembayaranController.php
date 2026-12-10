@@ -33,7 +33,7 @@ class VerifikasiPembayaranController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('verifikasi-pembayaran.index', compact(
+        return view('admin.transaksi.verifikasi-pembayaran.index', compact(
             'pembayaran',
             'search'
         ));
@@ -49,7 +49,7 @@ class VerifikasiPembayaranController extends Controller
             'verifikator'
         ]);
 
-        return view('verifikasi-pembayaran.show', compact('pembayaran'));
+        return view('admin.transaksi.verifikasi-pembayaran.show', compact('pembayaran'));
     }
 
     // Memproses keputusan verifikasi pembayaran admin.

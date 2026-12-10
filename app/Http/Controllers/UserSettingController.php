@@ -61,7 +61,7 @@ class UserSettingController extends Controller
                 ->get();
         }
 
-        return view('user.setting', compact(
+        return view('shared.account.setting', compact(
             'user',
             'jenisPropertiList',
             'alamatList',

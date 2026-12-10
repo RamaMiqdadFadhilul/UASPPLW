@@ -19,12 +19,12 @@ class KategoriLayananController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('kategori-layanan.index', compact('kategori'));
+        return view('admin.master.kategori-layanan.index', compact('kategori'));
     }
 
     public function create()
     {
-        return view('kategori-layanan.create');
+        return view('admin.master.kategori-layanan.create');
     }
 
     public function store(StoreKategoriLayananRequest $request)
@@ -39,7 +39,7 @@ class KategoriLayananController extends Controller
     {
         $kategori = KategoriLayanan::findOrFail($id);
 
-        return view('kategori-layanan.edit', compact('kategori'));
+        return view('admin.master.kategori-layanan.edit', compact('kategori'));
     }
 
     public function update(UpdateKategoriLayananRequest $request, $id)

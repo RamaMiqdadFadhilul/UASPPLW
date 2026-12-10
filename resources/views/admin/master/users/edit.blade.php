@@ -5,17 +5,18 @@
     <a href="{{ route('users.index') }}" class="btn btn-sm btn-outline-secondary mb-2">
         &larr; Kembali ke Daftar
     </a>
-    <h3>Tambah User Petugas</h3>
+    <h3>Edit User Petugas</h3>
 </div>
 
 <div class="page-content">
     <div class="card">
         <div class="card-body">
-            <form method="POST" action="{{ route('users.store') }}">
+            <form method="POST" action="{{ route('users.update', $user) }}">
                 @csrf
-                @include('users._form', ['isEdit' => false])
+                @method('PUT')
+                @include('admin.master.users._form', ['user' => $user, 'isEdit' => true])
 
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="submit" class="btn btn-primary">Update</button>
                 <a href="{{ route('users.index') }}" class="btn btn-light">Batal</a>
             </form>
         </div>

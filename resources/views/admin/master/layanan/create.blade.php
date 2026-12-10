@@ -7,7 +7,7 @@
     <div class="card-body">
         <form method="POST" action="{{ route('layanan.store') }}" enctype="multipart/form-data">
             @csrf
-            @include('layanan._form')
+            @include('admin.master.layanan._form')
             <button type="submit" class="btn btn-primary">Simpan</button>
             <a href="{{ route('layanan.index') }}" class="btn btn-secondary">Batal</a>
         </form>

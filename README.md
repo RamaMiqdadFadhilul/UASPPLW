@@ -19,6 +19,47 @@ CleanCare adalah aplikasi layanan kebersihan dan perawatan properti. Aplikasi me
 | Admin | Mengelola master data dan pengguna, memverifikasi pemesanan/pembayaran, menugaskan petugas, serta melihat laporan |
 | Petugas | Merespons penugasan, menjalankan pekerjaan, dan mengunggah dokumentasi sebelum/sesudah |
 
+## Struktur View Blade
+
+View dikelompokkan berdasarkan area akses agar mudah ditemukan dan dipelihara:
+
+```text
+resources/views/
+├── admin/
+│   ├── dashboard.blade.php
+│   ├── master/
+│   │   ├── jenis-properti/
+│   │   ├── kategori-layanan/
+│   │   ├── layanan/
+│   │   ├── roles/
+│   │   └── users/
+│   ├── laporan/
+│   └── transaksi/
+│       ├── penugasan/
+│       ├── verifikasi-pemesanan/
+│       └── verifikasi-pembayaran/
+├── pelanggan/
+│   ├── dashboard.blade.php
+│   ├── pemesanan/
+│   └── rating-ulasan/
+├── petugas/
+│   ├── dashboard.blade.php
+│   └── pekerjaan/
+├── shared/
+│   └── account/
+├── auth/
+├── layouts/
+├── landing.blade.php
+└── welcome.blade.php
+```
+
+**Konvensi penamaan dan penulisan:**
+- Gunakan nama folder `kebab-case` dan nama file Blade sesuai fungsi: `index.blade.php`, `create.blade.php`, `edit.blade.php`, dan `show.blade.php`.
+- View admin, pelanggan, dan petugas ditempatkan di folder role masing-masing.
+- Komponen/partial form menggunakan awalan underscore, misalnya `_form.blade.php`, dan dipanggil dengan namespace view lengkap.
+- Layout bersama ditempatkan di `layouts/`; view tidak mengulang kerangka HTML global jika dapat menggunakan layout.
+- Nama route tidak diubah oleh pemindahan view. Controller hanya diarahkan ke namespace view yang baru.
+
 ## Master Data
 
 - Role
@@ -135,12 +176,12 @@ Pastikan environment testing menggunakan database pengujian terpisah. Jangan men
 
 Lengkapi nama anggota dan tanggung jawab sesuai pembagian kerja kelompok.
 
-| Nama | Tanggung jawab |
+| Nama | NIM | Tanggung jawab |
 |---|---|
-| Isi nama anggota 1 | Isi tanggung jawab |
-| Isi nama anggota 2 | Isi tanggung jawab |
-| Isi nama anggota 3 | Isi tanggung jawab |
+| Nurzavi Ananda Putra        | 434251131 | Isi tanggung jawab |
+| RAKHMAT FAIZ FATHOHA RAMSYA | 434251134 | Isi tanggung jawab |
+| Rama Miqdad Fadhilul Umam   | 434251135 | Isi tanggung jawab |
+| Zayyan Ahmad Dzaki Wibowo   | 434251145 | Isi tanggung jawab |
 
 ## ERD
 
-Dokumentasi ERD perlu dilampirkan oleh tim berdasarkan skema database hasil migration terkini. Pastikan diagram mencakup tabel master, pemesanan dan detailnya, verifikasi, pembayaran, penugasan, pekerjaan, dokumentasi, serta relasi pendukung.

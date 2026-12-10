@@ -25,7 +25,7 @@ class PemesananController extends Controller
             ->orderByDesc('id')
             ->paginate(10);
 
-        return view('pemesanan.index', compact('pemesanan'));
+        return view('pelanggan.pemesanan.index', compact('pemesanan'));
     }
 
     public function create(Request $request)
@@ -66,7 +66,7 @@ class PemesananController extends Controller
                 ->get();
         }
 
-        return view('pemesanan.create', compact(
+        return view('pelanggan.pemesanan.create', compact(
             'layanan',
             'jenisProperti',
             'alamatList',
@@ -311,7 +311,7 @@ class PemesananController extends Controller
             ->orderBy('detail_pemesanan.id')
             ->get();
 
-        return view('pemesanan.show', compact(
+        return view('pelanggan.pemesanan.show', compact(
             'pemesanan',
             'detailPemesanan',
         ));

@@ -28,7 +28,7 @@ class LayananController extends Controller
 
         $daftarKategori = KategoriLayanan::orderBy('nama_kategori')->get();
 
-        return view('layanan.index', compact('layanan', 'daftarKategori'));
+        return view('admin.master.layanan.index', compact('layanan', 'daftarKategori'));
     }
 
     public function create()
@@ -39,7 +39,7 @@ class LayananController extends Controller
         $jenisPropertiList = $this->getJenisPropertiList();
         $selectedJenisPropertiIds = [];
 
-        return view('layanan.create', compact(
+        return view('admin.master.layanan.create', compact(
             'daftarKategori',
             'jenisPropertiList',
             'selectedJenisPropertiIds'
@@ -83,7 +83,7 @@ class LayananController extends Controller
         $jenisPropertiList = $this->getJenisPropertiList();
         $selectedJenisPropertiIds = $this->getSelectedJenisPropertiIds($layanan);
 
-        return view('layanan.edit', compact(
+        return view('admin.master.layanan.edit', compact(
             'layanan',
             'daftarKategori',
             'jenisPropertiList',
