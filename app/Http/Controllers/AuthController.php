@@ -133,15 +133,59 @@ class AuthController extends Controller
     // Dashboard Admin
     public function dashboard(Request $request)
     {
-        $user = $request->user();
+            $user = $request->user();
 
-        abort_unless($user->is_active, 403);
-        abort_unless(
-            $this->getRoleName($user) === 'admin',
-            403
-        );
+            abort_unless($user->is_active, 403);
+            abort_unless(
+                $this->getRoleName($user) === 'admin',
+                403
+            );
 
-        return view('admin.dashboard');
+        $stats = [
+            'pelanggan' => DB::table('users as u')
+                ->join('roles as r', 'r.id', '=', 'u.role_id')
+                ->whereRaw('LOWER(r.nama_role) = ?', ['pelanggan'])
+                ->count(),
+
+            'petugas' => DB::table('petugas')
+                ->where('is_active', true)
+                ->count(),
+
+            'layanan' => DB::table('layanan')
+                ->where('is_active', true)
+                ->count(),
+
+            'pesananMenunggu' => DB::table('pemesanan')
+                ->where('status_pemesanan', 'Menunggu Verifikasi')
+                ->count(),
+
+            'pembayaranMenunggu' => DB::table('pembayaran')
+                ->where('status_pembayaran', 'Menunggu Verifikasi')
+                ->count(),
+
+            'berlangsung' => DB::table('pekerjaan')
+                ->whereIn('status_pekerjaan', ['Menuju Lokasi', 'Dalam Pengerjaan'])
+                ->count(),
+
+            'pendapatan' => (float) DB::table('pembayaran')
+                ->where('status_pembayaran', 'Lunas')
+                ->sum('nominal'),
+        ];
+
+        $pesananTerbaru = DB::table('pemesanan as p')
+            ->join('users as u', 'u.id', '=', 'p.pelanggan_id')
+            ->select(
+                'p.id',
+                'p.nomor_pemesanan',
+                'p.status_pemesanan',
+                'p.total_tagihan',
+                'u.name as pelanggan'
+            )
+            ->orderByDesc('p.id')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact('stats', 'pesananTerbaru'));
     }
 
     // Dashboard Pelanggan diarahkan ke halaman daftar pesanan.
