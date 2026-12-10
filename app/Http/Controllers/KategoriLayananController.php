@@ -31,7 +31,7 @@ class KategoriLayananController extends Controller
     {
         KategoriLayanan::create($request->validated());
 
-        return redirect()->route('admin.master.kategori-layanan.index')
+        return redirect()->route('kategori-layanan.index')
             ->with('success', 'Kategori layanan berhasil ditambahkan.');
     }
 
@@ -47,7 +47,7 @@ class KategoriLayananController extends Controller
         $kategori = KategoriLayanan::findOrFail($id);
         $kategori->update($request->validated());
 
-        return redirect()->route('admin.master.kategori-layanan.index')
+        return redirect()->route('kategori-layanan.index')
             ->with('success', 'Kategori layanan berhasil diperbarui.');
     }
 
@@ -58,11 +58,11 @@ class KategoriLayananController extends Controller
         try {
             $kategori->delete();
         } catch (QueryException $exception) {
-            return redirect()->route('admin.master.kategori-layanan.index')
+            return redirect()->route('kategori-layanan.index')
                 ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh layanan. Hapus atau pindahkan layanan terkait terlebih dahulu.');
         }
 
-        return redirect()->route('admin.master.kategori-layanan.index')
+        return redirect()->route('kategori-layanan.index')
             ->with('success', 'Kategori layanan berhasil dihapus.');
     }
 }
