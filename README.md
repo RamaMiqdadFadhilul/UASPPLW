@@ -1,71 +1,146 @@
-# Setup Project
+# CleanCare
 
-Panduan instalasi dan alur kerja Git untuk menjalankan proyek Laravel ini secara lokal.
+CleanCare adalah aplikasi layanan kebersihan dan perawatan properti. Aplikasi membantu pelanggan memilih layanan, membuat pemesanan, memantau proses pengerjaan, mengunggah pembayaran, dan memberikan ulasan. Admin mengelola data dan alur operasional, sedangkan petugas menangani pekerjaan yang ditugaskan.
 
----
+## Teknologi
 
-## Instalasi & Menjalankan Aplikasi
+- Laravel 13
+- PHP 8.5
+- PostgreSQL
+- Blade
+- Vite
 
-### 1. Clone Repository
+## Peran Pengguna
+
+| Peran | Tanggung jawab utama |
+|---|---|
+| Guest | Melihat landing page dan katalog layanan, login, serta registrasi |
+| Pelanggan | Mengelola profil/alamat, membuat pemesanan, mengunggah pembayaran, dan memberi ulasan |
+| Admin | Mengelola master data dan pengguna, memverifikasi pemesanan/pembayaran, menugaskan petugas, serta melihat laporan |
+| Petugas | Merespons penugasan, menjalankan pekerjaan, dan mengunggah dokumentasi sebelum/sesudah |
+
+## Master Data
+
+- Role
+- User
+- Jenis Properti
+- Kategori Layanan
+- Layanan
+
+Relasi layanan dan jenis properti disimpan pada tabel pivot `layanan_jenis_properti`.
+
+## Transaksi dan Alur Operasional
+
+1. Pemesanan pelanggan: header `pemesanan` dan detail `detail_pemesanan` disimpan dalam transaksi database.
+2. Verifikasi pemesanan oleh admin.
+3. Penugasan petugas oleh admin.
+4. Pelaksanaan pekerjaan oleh petugas, termasuk dokumentasi foto sebelum dan sesudah.
+5. Pembayaran pelanggan dan verifikasi pembayaran oleh admin.
+6. Rating dan ulasan setelah pekerjaan selesai.
+
+## Laporan
+
+- Laporan pendapatan.
+- Laporan layanan terpopuler.
+- Laporan produktivitas petugas.
+- Rekapitulasi pemesanan.
+
+## Persyaratan
+
+- PHP sesuai batasan versi pada `composer.json`.
+- Composer.
+- Node.js dan npm.
+- PostgreSQL.
+
+## Instalasi dan Menjalankan Aplikasi
+
+1. Clone repository:
+
+   ```bash
+   git clone https://github.com/RamaMiqdadFadhilul/UASPPLW.git
+   cd UASPPLW
+   ```
+
+2. Install dependency PHP dan JavaScript:
+
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. Siapkan environment:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   Pada Windows Command Prompt, gunakan `copy .env.example .env`.
+
+4. Atur koneksi PostgreSQL pada `.env`:
+
+   ```env
+   DB_CONNECTION=pgsql
+   DB_HOST=127.0.0.1
+   DB_PORT=5432
+   DB_DATABASE=cleancare
+   DB_USERNAME=postgres
+   DB_PASSWORD=password_postgres
+   ```
+
+   Buat database `cleancare` terlebih dahulu dan sesuaikan username/password dengan konfigurasi lokal.
+
+5. Jalankan migration dan seeder:
+
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+6. Jalankan aplikasi dan Vite pada dua terminal:
+
+   ```bash
+   php artisan serve
+   ```
+
+   ```bash
+   npm run dev
+   ```
+
+7. Buka alamat yang ditampilkan oleh `php artisan serve` pada browser.
+
+## Akun Demo Seeder
+
+Seeder akun demo hanya membuat akun pada environment `local` atau `testing`.
+
+| Peran | Email | Password |
+|---|---|---|
+| Admin | admin@cleancare.test | CleanCare123! |
+| Pelanggan | pelanggan@cleancare.test | CleanCare123! |
+| Petugas | petugas@cleancare.test | CleanCare123! |
+
+Ganti password demo sebelum aplikasi digunakan di lingkungan publik.
+
+## Pengujian
+
+Jalankan test suite:
+
 ```bash
-git clone https://github.com/RamaMiqdadFadhilul/UASPPLW.git
-cd UASPPLW
+php artisan test
 ```
 
-### 2. Install Dependensi Projek
-```bash
-composer install
-```
+Pastikan environment testing menggunakan database pengujian terpisah. Jangan menjalankan test dengan konfigurasi database produksi.
 
-### 3. Salin File Environment dan Generate App Key
-```bash
-cp .env.example .env
-php artisan key:generate
-```
+## Anggota Kelompok
 
-### 4. Atur Koneksi PostgreSQL di `.env`
-Sesuaikan konfigurasi database pada file `.env` seperti contoh berikut:
-```env
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=nama_database
-DB_USERNAME=username_postgres
-DB_PASSWORD=password_postgres
-```
+Lengkapi nama anggota dan tanggung jawab sesuai pembagian kerja kelompok.
 
-### 5. Migrasi, Seeder, dan Symlink Storage
-```bash
-php artisan migrate --seed
-php artisan storage:link
-```
+| Nama | Tanggung jawab |
+|---|---|
+| Isi nama anggota 1 | Isi tanggung jawab |
+| Isi nama anggota 2 | Isi tanggung jawab |
+| Isi nama anggota 3 | Isi tanggung jawab |
 
-### 6. Jalankan Server Development
-```bash
-php artisan serve
-```
+## ERD
 
----
-
-## Alur Kerja Git (Git Workflow)
-
-### 1. Mulai Pengerjaan
-Pastikan berada di branch `main` dan ambil pembaruan terbaru sebelum membuat branch baru:
-```bash
-git switch main
-git pull origin main
-git switch -c nama-branch-kalian
-```
-
-Cek branch aktif saat ini:
-```bash
-git branch
-```
-
-### 2. Simpan & Push Perubahan
-Setelah selesai ngoding:
-```bash
-git add .
-git commit -m "deskripsi pekerjaan kalian"
-git push origin nama-branch-kalian
-```
+Dokumentasi ERD perlu dilampirkan oleh tim berdasarkan skema database hasil migration terkini. Pastikan diagram mencakup tabel master, pemesanan dan detailnya, verifikasi, pembayaran, penugasan, pekerjaan, dokumentasi, serta relasi pendukung.
