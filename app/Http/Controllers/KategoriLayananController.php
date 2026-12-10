@@ -6,6 +6,7 @@ use App\Http\Requests\StoreKategoriLayananRequest;
 use App\Http\Requests\UpdateKategoriLayananRequest;
 use App\Models\KategoriLayanan;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 
 class KategoriLayananController extends Controller
 {
@@ -53,7 +54,13 @@ class KategoriLayananController extends Controller
     public function destroy($id)
     {
         $kategori = KategoriLayanan::findOrFail($id);
-        $kategori->delete();
+
+        try {
+            $kategori->delete();
+        } catch (QueryException $exception) {
+            return redirect()->route('kategori-layanan.index')
+                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh layanan. Hapus atau pindahkan layanan terkait terlebih dahulu.');
+        }
 
         return redirect()->route('kategori-layanan.index')
             ->with('success', 'Kategori layanan berhasil dihapus.');

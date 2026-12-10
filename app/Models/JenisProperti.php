@@ -17,4 +17,16 @@ class JenisProperti extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function layanan()
+    {
+        return $this->belongsToMany(
+            Layanan::class,
+            'layanan_jenis_properti',
+            'jenis_properti_id',
+            'layanan_id',
+            'id',
+            'id_layanan'
+        )->withTimestamps();
+    }
 }

@@ -158,12 +158,12 @@ Route::middleware([
     Route::resource(
         'kategori-layanan',
         KategoriLayananController::class
-    );
+    )->except(['show']);
 
     Route::resource(
         'layanan',
         LayananController::class
-    );
+    )->except(['show']);
 
     Route::resource(
         'jenis-properti',
