@@ -25,7 +25,7 @@ class VerifikasiPembayaranController extends Controller
                 $query->whereHas('pemesanan', function ($q) use ($search) {
                     $q->where('nomor_pemesanan', 'like', "%{$search}%")
                         ->orWhereHas('pelanggan', function ($pelanggan) use ($search) {
-                            $pelanggan->where('nama_lengkap', 'like', "%{$search}%");
+                            $pelanggan->where('name', 'like', "%{$search}%");
                         });
                 });
             })
