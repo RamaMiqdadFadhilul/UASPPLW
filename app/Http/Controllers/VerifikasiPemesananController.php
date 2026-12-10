@@ -29,7 +29,7 @@ class VerifikasiPemesananController extends Controller
                     $sub->where('nomor_pemesanan', 'ilike', "%{$search}%")
                         ->orWhere('alamat_pengerjaan', 'ilike', "%{$search}%")
                         ->orWhereHas('pelanggan', function ($q) use ($search) {
-                            $q->where('nama_lengkap', 'ilike', "%{$search}%");
+                            $q->where('name', 'ilike', "%{$search}%");
                         });
                 });
             })
