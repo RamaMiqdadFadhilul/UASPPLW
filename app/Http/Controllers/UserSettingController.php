@@ -52,20 +52,10 @@ class UserSettingController extends Controller
                 ->get();
         }
 
-        $riwayatPemesanan = collect();
-        if (Schema::hasTable('pemesanan')) {
-            $riwayatPemesanan = DB::table('pemesanan')
-                ->where('pelanggan_id', $user->id)
-                ->orderByDesc('id')
-                ->limit(10)
-                ->get();
-        }
-
         return view('shared.account.setting', compact(
             'user',
             'jenisPropertiList',
-            'alamatList',
-            'riwayatPemesanan'
+            'alamatList'
         ));
     }
 
