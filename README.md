@@ -5,7 +5,7 @@ CleanCare adalah aplikasi layanan kebersihan dan perawatan properti. Aplikasi me
 ## Teknologi
 
 - Laravel 13
-- PHP 8.5
+- PHP 8.3 atau lebih baru (sesuai constraint `composer.json`)
 - PostgreSQL
 - Blade
 - Vite
