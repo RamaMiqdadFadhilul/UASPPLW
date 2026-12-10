@@ -67,7 +67,7 @@ class UserController extends Controller
 
         return view(
             'admin.master.users.index',
-            compact('admin.master.users', 'search')
+            compact('users', 'search')
         );
     }
 
