@@ -66,14 +66,14 @@ class UserController extends Controller
             ->withQueryString();
 
         return view(
-            'users.index',
-            compact('users', 'search')
+            'admin.master.users.index',
+            compact('admin.master.users', 'search')
         );
     }
 
     public function create(): View
     {
-        return view('users.create');
+        return view('admin.master.users.create');
     }
 
     public function store(
@@ -104,7 +104,7 @@ class UserController extends Controller
         });
 
         return redirect()
-            ->route('users.index')
+            ->route('admin.master.users.index')
             ->with(
                 'success',
                 'Akun dan profil petugas berhasil ditambahkan.'
@@ -116,7 +116,7 @@ class UserController extends Controller
         $this->ensurePetugasUser($user);
 
         return view(
-            'users.edit',
+            'admin.master.users.edit',
             compact('user')
         );
     }
@@ -154,7 +154,7 @@ class UserController extends Controller
         });
 
         return redirect()
-            ->route('users.index')
+            ->route('admin.master.users.index')
             ->with(
                 'success',
                 'Data akun petugas berhasil diperbarui.'
@@ -177,7 +177,7 @@ class UserController extends Controller
         });
 
         return redirect()
-            ->route('users.index')
+            ->route('admin.master.users.index')
             ->with(
                 'success',
                 'Akun petugas berhasil dinonaktifkan.'
