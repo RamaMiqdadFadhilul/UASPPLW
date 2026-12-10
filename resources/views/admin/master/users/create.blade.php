@@ -13,7 +13,7 @@
         <div class="card-body">
             <form method="POST" action="{{ route('users.store') }}">
                 @csrf
-                @include('users._form', ['isEdit' => false])
+                @include('admin.master.users._form', ['isEdit' => false])
 
                 <button type="submit" class="btn btn-primary">Simpan</button>
                 <a href="{{ route('users.index') }}" class="btn btn-light">Batal</a>
