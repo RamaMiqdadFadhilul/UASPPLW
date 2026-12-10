@@ -28,7 +28,7 @@ class LayananController extends Controller
 
         $daftarKategori = KategoriLayanan::orderBy('nama_kategori')->get();
 
-        return view('layanan.index', compact('layanan', 'daftarKategori'));
+        return view('admin.master.layanan.index', compact('layanan', 'daftarKategori'));
     }
 
     public function create()
@@ -39,7 +39,7 @@ class LayananController extends Controller
         $jenisPropertiList = $this->getJenisPropertiList();
         $selectedJenisPropertiIds = [];
 
-        return view('layanan.create', compact(
+        return view('admin.master.layanan.create', compact(
             'daftarKategori',
             'jenisPropertiList',
             'selectedJenisPropertiIds'
@@ -68,7 +68,7 @@ class LayananController extends Controller
             $this->syncJenisProperti($layanan, $jenisPropertiIds);
         });
 
-        return redirect()->route('layanan.index')
+        return redirect()->route('admin.master.layanan.index')
             ->with('success', 'Layanan berhasil ditambahkan.');
     }
 
@@ -83,7 +83,7 @@ class LayananController extends Controller
         $jenisPropertiList = $this->getJenisPropertiList();
         $selectedJenisPropertiIds = $this->getSelectedJenisPropertiIds($layanan);
 
-        return view('layanan.edit', compact(
+        return view('admin.master.layanan.edit', compact(
             'layanan',
             'daftarKategori',
             'jenisPropertiList',
@@ -111,7 +111,7 @@ class LayananController extends Controller
             $this->syncJenisProperti($layanan, $jenisPropertiIds);
         });
 
-        return redirect()->route('layanan.index')
+        return redirect()->route('admin.master.layanan.index')
             ->with('success', 'Layanan berhasil diperbarui.');
     }
 
@@ -123,7 +123,7 @@ class LayananController extends Controller
         try {
             $layanan->delete();
         } catch (QueryException $e) {
-            return redirect()->route('layanan.index')
+            return redirect()->route('admin.master.layanan.index')
                 ->with('error', 'Layanan tidak dapat dihapus karena sudah dipakai pada pesanan. Nonaktifkan saja.');
         }
 
@@ -131,7 +131,7 @@ class LayananController extends Controller
             Storage::disk('public')->delete($oldGambar);
         }
 
-        return redirect()->route('layanan.index')
+        return redirect()->route('admin.master.layanan.index')
             ->with('success', 'Layanan berhasil dihapus.');
     }
 
