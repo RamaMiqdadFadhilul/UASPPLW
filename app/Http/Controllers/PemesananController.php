@@ -16,16 +16,59 @@ class PemesananController extends Controller
     public function index(Request $request)
     {
         $pelangganId = $this->getPelangganId($request);
+        $status = $request->query('status', 'Semua');
+        $search = trim((string) $request->query('search', ''));
 
-        $pemesanan = Pemesanan::where(
-                'pelanggan_id',
-                $pelangganId
-            )
+        $baseQuery = Pemesanan::where('pelanggan_id', $pelangganId);
+
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status_pemesanan, COUNT(*) as jumlah')
+            ->groupBy('status_pemesanan')
+            ->pluck('jumlah', 'status_pemesanan');
+
+        $query = clone $baseQuery;
+
+        if ($status === 'Tidak Berhasil') {
+            $query->whereIn('status_pemesanan', [
+                Pemesanan::STATUS_DITOLAK,
+                Pemesanan::STATUS_DIBATALKAN,
+            ]);
+        } elseif ($status !== 'Semua') {
+            $allowedStatuses = [
+                Pemesanan::STATUS_MENUNGGU_VERIFIKASI,
+                Pemesanan::STATUS_MENUNGGU_PEMBAYARAN,
+                Pemesanan::STATUS_SIAP_DIKERJAKAN,
+                Pemesanan::STATUS_DALAM_PENGERJAAN,
+                Pemesanan::STATUS_SELESAI,
+            ];
+
+            if (in_array($status, $allowedStatuses, true)) {
+                $query->where('status_pemesanan', $status);
+            } else {
+                $status = 'Semua';
+            }
+        }
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('nomor_pemesanan', 'ilike', "%{$search}%")
+                    ->orWhere('alamat_pengerjaan', 'ilike', "%{$search}%");
+            });
+        }
+
+        $pemesanan = $query
+            ->with('detailPemesanan')
             ->latest('created_at')
             ->orderByDesc('id')
-            ->paginate(10);
+            ->paginate(8)
+            ->withQueryString();
 
-        return view('pelanggan.pemesanan.index', compact('pemesanan'));
+        return view('pelanggan.pemesanan.index', compact(
+            'pemesanan',
+            'status',
+            'search',
+            'statusCounts',
+        ));
     }
 
     public function create(Request $request)
