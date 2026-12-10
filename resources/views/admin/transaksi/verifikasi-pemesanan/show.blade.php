@@ -10,10 +10,20 @@
             <span class="badge bg-warning text-dark float-end">{{ $pemesanan->status_pemesanan }}</span>
         </div>
         <div class="card-body">
-            <p><strong>Pelanggan:</strong> {{ $pemesanan->pelanggan->nama_lengkap ?? '-' }} ({{ $pemesanan->pelanggan->no_telepon ?? '-' }})</p>
+            <p><strong>Pelanggan:</strong> {{ $pemesanan->pelanggan->name ?? $pemesanan->pelanggan->nama_lengkap ?? '-' }}</p>
             <p><strong>Jenis Properti:</strong> {{ $pemesanan->jenisProperti->nama_jenis ?? '-' }}</p>
             <p><strong>Alamat Pengerjaan:</strong> {{ $pemesanan->alamat_pengerjaan }}</p>
-            <p><strong>Jadwal:</strong> {{ optional($pemesanan->tanggal_jadwal)->format('d/m/Y') }}, {{ substr($pemesanan->jam_mulai, 0, 5) }} - {{ substr($pemesanan->estimasi_selesai, 0, 5) }}</p>
+            <p>
+                <strong>Jadwal:</strong>
+                {{ $pemesanan->tanggal_jadwal?->format('d/m/Y') ?? '-' }},
+                {{ $pemesanan->jam_mulai ? substr((string) $pemesanan->jam_mulai, 0, 5) : '-' }}
+                -
+                {{
+                    $pemesanan->estimasi_selesai instanceof \Carbon\CarbonInterface
+                        ? $pemesanan->estimasi_selesai->format('H:i')
+                        : ($pemesanan->estimasi_selesai ? substr((string) $pemesanan->estimasi_selesai, 0, 5) : '-')
+                }}
+            </p>
             <p><strong>Catatan Pelanggan:</strong> {{ $pemesanan->catatan_pelanggan ?: '-' }}</p>
 
             <h6 class="mt-4">Rincian Layanan</h6>
