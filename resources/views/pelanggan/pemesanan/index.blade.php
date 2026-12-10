@@ -5,7 +5,7 @@
 @section('pemesanan-content')
 @php
     $tabs = [
-        'Semua' => ['label' => 'Semua', 'count' => $pemesanan->total() + 0],
+        'Semua' => ['label' => 'Semua', 'count' => array_sum($statusCounts->toArray())],
         'Menunggu Verifikasi' => ['label' => 'Menunggu Verifikasi', 'count' => $statusCounts['Menunggu Verifikasi'] ?? 0],
         'Menunggu Pembayaran' => ['label' => 'Menunggu Pembayaran', 'count' => $statusCounts['Menunggu Pembayaran'] ?? 0],
         'Siap Dikerjakan' => ['label' => 'Siap Dikerjakan', 'count' => $statusCounts['Siap Dikerjakan'] ?? 0],
@@ -106,7 +106,8 @@
                 <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center">
                     <div class="order-service-icon"><i class="bi bi-house-check"></i></div>
                     <div class="flex-grow-1">
-                        <h6 class="fw-bold mb-1">Pesanan Layanan CleanCare</h6>
+                        <h6 class="fw-bold mb-1">{{ $item->detailPemesanan->pluck('layanan.nama_layanan')->filter()->join(', ') ?: 'Pesanan Layanan CleanCare' }}</h6>
+                        <div class="order-meta mb-1">{{ $item->detailPemesanan->count() }} jenis layanan</div>
                         <div class="order-meta mb-1">
                             <i class="bi bi-calendar-event me-1"></i>
                             Jadwal {{ $item->tanggal_jadwal?->translatedFormat('d M Y') ?? '-' }}
