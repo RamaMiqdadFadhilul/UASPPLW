@@ -19,19 +19,19 @@ class KategoriLayananController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('kategori-layanan.index', compact('kategori'));
+        return view('admin.master.kategori-layanan.index', compact('kategori'));
     }
 
     public function create()
     {
-        return view('kategori-layanan.create');
+        return view('admin.master.kategori-layanan.create');
     }
 
     public function store(StoreKategoriLayananRequest $request)
     {
         KategoriLayanan::create($request->validated());
 
-        return redirect()->route('kategori-layanan.index')
+        return redirect()->route('admin.master.kategori-layanan.index')
             ->with('success', 'Kategori layanan berhasil ditambahkan.');
     }
 
@@ -39,7 +39,7 @@ class KategoriLayananController extends Controller
     {
         $kategori = KategoriLayanan::findOrFail($id);
 
-        return view('kategori-layanan.edit', compact('kategori'));
+        return view('admin.master.kategori-layanan.edit', compact('kategori'));
     }
 
     public function update(UpdateKategoriLayananRequest $request, $id)
@@ -47,7 +47,7 @@ class KategoriLayananController extends Controller
         $kategori = KategoriLayanan::findOrFail($id);
         $kategori->update($request->validated());
 
-        return redirect()->route('kategori-layanan.index')
+        return redirect()->route('admin.master.kategori-layanan.index')
             ->with('success', 'Kategori layanan berhasil diperbarui.');
     }
 
@@ -58,11 +58,11 @@ class KategoriLayananController extends Controller
         try {
             $kategori->delete();
         } catch (QueryException $exception) {
-            return redirect()->route('kategori-layanan.index')
+            return redirect()->route('admin.master.kategori-layanan.index')
                 ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh layanan. Hapus atau pindahkan layanan terkait terlebih dahulu.');
         }
 
-        return redirect()->route('kategori-layanan.index')
+        return redirect()->route('admin.master.kategori-layanan.index')
             ->with('success', 'Kategori layanan berhasil dihapus.');
     }
 }
