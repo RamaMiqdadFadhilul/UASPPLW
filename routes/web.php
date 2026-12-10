@@ -14,6 +14,7 @@ use App\Http\Controllers\VerifikasiPemesananController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\VerifikasiPembayaranController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserSettingController;
 use App\Http\Controllers\LaporanController;
 
 // Halaman Publik
@@ -44,7 +45,7 @@ Route::get('/', function () {
     return view('landing', compact('kategoriLayanan', 'layanan'));
 })->name('landing');
 
-// Dashboard berdasarkan Role
+// Dashboard berdasarkan Role & Akun User
 Route::middleware('auth')->group(function () {
 
     Route::get('/home', [
@@ -68,6 +69,38 @@ Route::middleware('auth')->group(function () {
         'petugasDashboard'
     ])->middleware('can:perform-service')
         ->name('petugas.dashboard');
+
+    Route::get('/user/setting', [
+        UserSettingController::class,
+        'index'
+    ])->name('user.setting');
+
+    Route::put('/user/setting/profile', [
+        UserSettingController::class,
+        'updateProfile'
+    ])->name('user.setting.profile');
+
+    Route::put('/user/setting/password', [
+        UserSettingController::class,
+        'updatePassword'
+    ])->name('user.setting.password');
+
+    Route::post('/user/setting/alamat', [
+        UserSettingController::class,
+        'storeAlamat'
+    ])->name('user.setting.alamat.store');
+
+    Route::patch('/user/setting/alamat/{alamat}/default', [
+        UserSettingController::class,
+        'setDefaultAlamat'
+    ])->whereNumber('alamat')
+        ->name('user.setting.alamat.default');
+
+    Route::delete('/user/setting/alamat/{alamat}', [
+        UserSettingController::class,
+        'destroyAlamat'
+    ])->whereNumber('alamat')
+        ->name('user.setting.alamat.destroy');
 
 });
 

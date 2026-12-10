@@ -12,6 +12,7 @@ use App\Http\Requests\StorePembayaranRequest;
 class PembayaranController extends Controller
 {
     // Pelanggan mengirim pembayaran penuh.
+    // Pelanggan mengirim pembayaran penuh.
     public function store(StorePembayaranRequest $request, Pemesanan $pemesanan)
     {
         abort_unless(
@@ -28,7 +29,11 @@ class PembayaranController extends Controller
         $path = $request->file('bukti_pembayaran')
             ->store('bukti-pembayaran', 'public');
 
-        DB::transaction(function () use ($pemesanan, $data, $path) {
+        $statusBaru = 'Menunggu Verifikasi Pembayaran';
+
+        DB::transaction(function () use ($pemesanan, $data, $path, $request, $statusBaru) {
+            $statusSebelumnya = $pemesanan->status_pemesanan;
+
             Pembayaran::create([
                 'pemesanan_id' => $pemesanan->id,
                 'nominal' => $pemesanan->total_tagihan,
@@ -37,6 +42,22 @@ class PembayaranController extends Controller
                 'status_pembayaran' => 'Menunggu Verifikasi',
                 'waktu_pembayaran' => now(),
             ]);
+
+            $pemesanan->update([
+                'status_pemesanan' => $statusBaru,
+            ]);
+
+            if (DB::getSchemaBuilder()->hasTable('riwayat_status_pemesanan')) {
+                DB::table('riwayat_status_pemesanan')->insert([
+                    'pemesanan_id' => $pemesanan->id,
+                    'status_sebelumnya' => $statusSebelumnya,
+                    'status_baru' => $statusBaru,
+                    'diubah_oleh' => $request->user()->id,
+                    'keterangan' => 'Bukti pembayaran dikirim oleh pelanggan.',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
         });
 
         return back()->with(

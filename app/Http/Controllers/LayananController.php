@@ -8,6 +8,8 @@ use App\Models\KategoriLayanan;
 use App\Models\Layanan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class LayananController extends Controller
@@ -33,18 +35,21 @@ class LayananController extends Controller
         $daftarKategori = KategoriLayanan::where('is_active', true)
             ->orderBy('nama_kategori')->get();
 
-        return view('layanan.create', compact('daftarKategori'));
+        $jenisPropertiList = $this->getJenisPropertiList();
+        $selectedJenisPropertiIds = [];
+
+        return view('layanan.create', compact(
+            'daftarKategori',
+            'jenisPropertiList',
+            'selectedJenisPropertiIds'
+        ));
     }
 
     public function store(StoreLayananRequest $request)
     {
-        // dd([
-        //     'has_file' => $request->hasFile('gambar'),
-        //     'file' => $request->file('gambar'),
-        //     'all_files' => $request->allFiles(),
-        //     'content_type' => $request->header('Content-Type'),
-        // ]);
         $data = $request->validated();
+        $jenisPropertiIds = $data['jenis_properti_ids'] ?? [];
+        unset($data['jenis_properti_ids']);
 
         if ($request->hasFile('gambar') && !$request->file('gambar')->isValid()) {
             dd([
@@ -53,11 +58,15 @@ class LayananController extends Controller
                 'tmp_dir'       => sys_get_temp_dir(),
             ]);
         }
-                if ($request->hasFile('gambar')) {
+
+        if ($request->hasFile('gambar')) {
             $data['gambar'] = $request->file('gambar')->store('layanan', 'public');
         }
 
-        Layanan::create($data);
+        DB::transaction(function () use ($data, $jenisPropertiIds) {
+            $layanan = Layanan::create($data);
+            $this->syncJenisProperti($layanan, $jenisPropertiIds);
+        });
 
         return redirect()->route('layanan.index')
             ->with('success', 'Layanan berhasil ditambahkan.');
@@ -71,13 +80,23 @@ class LayananController extends Controller
             ->orWhere('id_kategori', $layanan->id_kategori)
             ->orderBy('nama_kategori')->get();
 
-        return view('layanan.edit', compact('layanan', 'daftarKategori'));
+        $jenisPropertiList = $this->getJenisPropertiList();
+        $selectedJenisPropertiIds = $this->getSelectedJenisPropertiIds($layanan);
+
+        return view('layanan.edit', compact(
+            'layanan',
+            'daftarKategori',
+            'jenisPropertiList',
+            'selectedJenisPropertiIds'
+        ));
     }
 
     public function update(UpdateLayananRequest $request, $id)
     {
         $layanan = Layanan::findOrFail($id);
         $data = $request->validated();
+        $jenisPropertiIds = $data['jenis_properti_ids'] ?? [];
+        unset($data['jenis_properti_ids']);
 
         if ($request->hasFile('gambar')) {
             if (!empty($layanan->gambar) && !str_starts_with($layanan->gambar, 'http')) {
@@ -87,7 +106,10 @@ class LayananController extends Controller
             $data['gambar'] = $request->file('gambar')->store('layanan', 'public');
         }
 
-        $layanan->update($data);
+        DB::transaction(function () use ($layanan, $data, $jenisPropertiIds) {
+            $layanan->update($data);
+            $this->syncJenisProperti($layanan, $jenisPropertiIds);
+        });
 
         return redirect()->route('layanan.index')
             ->with('success', 'Layanan berhasil diperbarui.');
@@ -111,5 +133,70 @@ class LayananController extends Controller
 
         return redirect()->route('layanan.index')
             ->with('success', 'Layanan berhasil dihapus.');
+    }
+
+    private function getJenisPropertiList()
+    {
+        if (!Schema::hasTable('jenis_properti')) {
+            return collect();
+        }
+
+        $query = DB::table('jenis_properti');
+        if (Schema::hasColumn('jenis_properti', 'is_active')) {
+            $query->where('is_active', true);
+        }
+
+        return $query->orderBy('nama_jenis')->get();
+    }
+
+    private function getSelectedJenisPropertiIds(Layanan $layanan): array
+    {
+        if (!Schema::hasTable('layanan_jenis_properti')) {
+            return [];
+        }
+
+        $layananKey = $layanan->id_layanan ?? $layanan->getKey();
+
+        return DB::table('layanan_jenis_properti')
+            ->where('layanan_id', $layananKey)
+            ->pluck('jenis_properti_id')
+            ->map(fn ($val) => (int) $val)
+            ->all();
+    }
+
+    private function syncJenisProperti(Layanan $layanan, array $jenisPropertiIds): void
+    {
+        if (!Schema::hasTable('layanan_jenis_properti')) {
+            return;
+        }
+
+        $layananKey = $layanan->id_layanan ?? $layanan->getKey();
+
+        $validIds = [];
+        if (Schema::hasTable('jenis_properti') && !empty($jenisPropertiIds)) {
+            $validIds = DB::table('jenis_properti')
+                ->whereIn('id', array_map('intval', $jenisPropertiIds))
+                ->pluck('id')
+                ->map(fn ($val) => (int) $val)
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        DB::table('layanan_jenis_properti')
+            ->where('layanan_id', $layananKey)
+            ->delete();
+
+        if (!empty($validIds)) {
+            $now = now();
+            $rows = array_map(fn ($jpId) => [
+                'layanan_id' => $layananKey,
+                'jenis_properti_id' => $jpId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ], $validIds);
+
+            DB::table('layanan_jenis_properti')->insert($rows);
+        }
     }
 }

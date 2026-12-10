@@ -12,6 +12,10 @@
     @php
         $loginUrl = Route::has('login') ? route('login') : url('/login');
         $registerUrl = Route::has('register') ? route('register') : url('/register');
+        $dashboardHomeUrl = Route::has('dashboard.home') ? route('dashboard.home') : url('/home');
+        $settingUrl = Route::has('user.setting') ? route('user.setting') : url('/user/setting');
+        $logoutUrl = Route::has('logout') ? route('logout') : url('/logout');
+        $bookingUrl = Route::has('pemesanan.create') ? route('pemesanan.create') : $dashboardHomeUrl;
 
         $fallbackImages = [
             'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80',
@@ -23,7 +27,7 @@
         ];
     @endphp
 
-    {{-- Navbar Guest --}}
+    {{-- Navbar --}}
     <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="{{ url('/') }}">
@@ -54,8 +58,46 @@
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
-                    <a href="{{ $loginUrl }}" class="btn btn-sm btn-outline-primary px-3">Masuk</a>
-                    <a href="{{ $registerUrl }}" class="btn btn-sm btn-primary px-3">Daftar</a>
+                    @guest
+                        <a href="{{ $loginUrl }}" class="btn btn-sm btn-outline-primary px-3">Masuk</a>
+                        <a href="{{ $registerUrl }}" class="btn btn-sm btn-primary px-3">Daftar</a>
+                    @endguest
+
+                    @auth
+                        <div class="dropdown">
+                            <button
+                                class="btn btn-sm btn-outline-primary dropdown-toggle d-flex align-items-center gap-2 px-3"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                            >
+                                <i class="bi bi-person-circle"></i>
+                                <span>{{ Auth::user()->name }}</span>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <a class="dropdown-item" href="{{ $settingUrl }}">
+                                        <i class="bi bi-gear me-2 text-primary"></i>Setting
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ $dashboardHomeUrl }}">
+                                        <i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{{ $logoutUrl }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -193,43 +235,45 @@
     </section>
 
     {{-- Katalog Layanan --}}
-    <section id="katalog-layanan" class="py-4">
+    <section id="katalog-layanan" class="py-5">
         <div class="container">
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
-                <div>
+            <div class="row align-items-end justify-content-between g-3 mb-3">
+                <div class="col-lg-7">
                     <h2 class="h4 fw-bold mb-1">Katalog Layanan CleanCare</h2>
                     <p class="text-secondary small mb-0">
                         Harga satuan dan estimasi durasi ditampilkan jelas sebelum Anda melakukan pemesanan.
                     </p>
                 </div>
 
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-primary filter-pill active" data-filter="all">
-                        Semua
-                    </button>
-
-                    @foreach ($kategoriLayanan as $kategori)
-                        <button
-                            type="button"
-                            class="btn btn-sm btn-outline-primary filter-pill"
-                            data-filter="cat-{{ $kategori->id_kategori }}"
-                        >
-                            {{ $kategori->nama_kategori }}
-                        </button>
-                    @endforeach
-
-                    <div class="input-group input-group-sm" style="width: 210px;">
-                        <span class="input-group-text bg-white text-primary">
+                <div class="col-lg-4 col-xl-3">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white text-primary border-end-0">
                             <i class="bi bi-search"></i>
                         </span>
                         <input
                             type="text"
                             id="searchLayanan"
-                            class="form-control"
+                            class="form-control border-start-0"
                             placeholder="Cari layanan..."
                         >
                     </div>
                 </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-4 pb-2 border-bottom">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 filter-pill active" data-filter="all">
+                    Semua
+                </button>
+
+                @foreach ($kategoriLayanan as $kategori)
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary rounded-pill px-3 filter-pill"
+                        data-filter="cat-{{ $kategori->id_kategori }}"
+                    >
+                        {{ $kategori->nama_kategori }}
+                    </button>
+                @endforeach
             </div>
 
             @if ($layanan->isEmpty())
@@ -249,6 +293,11 @@
                             } else {
                                 $fotoUrl = $fallbackImages[$index % count($fallbackImages)];
                             }
+
+                            $ctaUrl = auth()->check() ? $bookingUrl : $loginUrl;
+                            $ctaTitle = auth()->check()
+                                ? 'Buat pemesanan layanan ini'
+                                : 'Masuk terlebih dahulu untuk memesan layanan';
                         @endphp
                         <div
                             class="col-md-6 col-lg-4 catalog-item"
@@ -289,9 +338,9 @@
                                         </div>
 
                                         <a
-                                            href="{{ $loginUrl }}"
+                                            href="{{ $ctaUrl }}"
                                             class="btn btn-sm btn-primary px-3 py-2"
-                                            title="Masuk terlebih dahulu untuk memesan layanan"
+                                            title="{{ $ctaTitle }}"
                                         >
                                             Pesan Layanan
                                         </a>
@@ -415,12 +464,23 @@
                             </div>
                         </div>
 
-                        <a
-                            href="{{ $loginUrl }}"
-                            class="btn btn-primary w-100 py-2 fw-medium"
-                        >
-                            Masuk untuk Membuat Pemesanan
-                        </a>
+                        @guest
+                            <a
+                                href="{{ $loginUrl }}"
+                                class="btn btn-primary w-100 py-2 fw-medium"
+                            >
+                                Masuk untuk Membuat Pemesanan
+                            </a>
+                        @endguest
+
+                        @auth
+                            <a
+                                href="{{ $bookingUrl }}"
+                                class="btn btn-primary w-100 py-2 fw-medium"
+                            >
+                                Buat Pemesanan Sekarang
+                            </a>
+                        @endauth
                     </div>
                 </div>
             </div>

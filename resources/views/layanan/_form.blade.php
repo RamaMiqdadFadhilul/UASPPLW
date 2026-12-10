@@ -86,6 +86,44 @@
     @endif
 </div>
 
+<div class="mb-3">
+    <label class="form-label d-block">Jenis Properti yang Didukung</label>
+    @php
+        $selectedJpIds = collect(
+            old('jenis_properti_ids', $selectedJenisPropertiIds ?? [])
+        )->map(fn ($v) => (int) $v)->all();
+    @endphp
+
+    @if (!empty($jenisPropertiList) && count($jenisPropertiList) > 0)
+        <div class="d-flex flex-wrap gap-4">
+            @foreach ($jenisPropertiList as $jp)
+                <div class="form-check">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="jp_{{ $jp->id }}"
+                           name="jenis_properti_ids[]"
+                           value="{{ $jp->id }}"
+                           @checked(in_array((int) $jp->id, $selectedJpIds, true))>
+                    <label class="form-check-label text-capitalize" for="jp_{{ $jp->id }}">
+                        {{ $jp->nama_jenis }}
+                    </label>
+                </div>
+            @endforeach
+        </div>
+    @else
+        <div class="text-muted small">
+            Belum ada data jenis properti tersedia.
+        </div>
+    @endif
+
+    @error('jenis_properti_ids')
+        <div class="text-danger small mt-1">{{ $message }}</div>
+    @enderror
+    @error('jenis_properti_ids.*')
+        <div class="text-danger small mt-1">{{ $message }}</div>
+    @enderror
+</div>
+
 <div class="form-check mb-3">
     <input type="hidden" name="is_active" value="0">
     <input type="checkbox" class="form-check-input" id="is_active" name="is_active" value="1"
