@@ -51,7 +51,7 @@ class PenugasanController extends Controller
             ->get()
             ->groupBy('pemesanan_id');
 
-        return view('penugasan.index', compact(
+        return view('admin.transaksi.penugasan.index', compact(
             'pemesanan',
             'petugas',
             'penugasan'
