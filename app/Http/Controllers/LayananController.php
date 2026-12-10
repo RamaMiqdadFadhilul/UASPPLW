@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class LayananController extends Controller
 {
@@ -51,11 +52,10 @@ class LayananController extends Controller
         $jenisPropertiIds = $data['jenis_properti_ids'] ?? [];
         unset($data['jenis_properti_ids']);
 
-        if ($request->hasFile('gambar') && !$request->file('gambar')->isValid()) {
-            dd([
-                'error_code'    => $request->file('gambar')->getError(),
-                'error_message' => $request->file('gambar')->getErrorMessage(),
-                'tmp_dir'       => sys_get_temp_dir(),
+        $fileGambar = $request->file('gambar');
+        if ($fileGambar && !$fileGambar->isValid()) {
+            throw ValidationException::withMessages([
+                'gambar' => 'Upload gambar gagal: ' . $fileGambar->getErrorMessage(),
             ]);
         }
 
