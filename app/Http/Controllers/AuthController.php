@@ -141,7 +141,7 @@ class AuthController extends Controller
             403
         );
 
-        return view('dashboard');
+        return view('admin.dashboard');
     }
 
     // Dashboard Pelanggan
@@ -205,7 +205,7 @@ class AuthController extends Controller
         }
 
         return view(
-            'dashboard.pelanggan',
+            'pelanggan.dashboard',
             compact('stats')
         );
     }
@@ -295,7 +295,7 @@ class AuthController extends Controller
         }
 
         return view(
-            'dashboard.petugas',
+            'petugas.dashboard',
             compact('stats')
         );
     }
