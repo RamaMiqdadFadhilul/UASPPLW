@@ -144,7 +144,7 @@ class AuthController extends Controller
         return view('admin.dashboard');
     }
 
-    // Dashboard Pelanggan
+    // Dashboard Pelanggan diarahkan ke halaman daftar pesanan.
     public function pelangganDashboard(Request $request)
     {
         $user = $request->user();
@@ -155,59 +155,7 @@ class AuthController extends Controller
             403
         );
 
-        $stats = [
-            'total' => 0,
-            'verifikasi' => 0,
-            'pembayaran' => 0,
-            'siap' => 0,
-            'pengerjaan' => 0,
-            'selesai' => 0,
-        ];
-
-        if (Schema::hasTable('pemesanan')) {
-
-            $query = DB::table('pemesanan')
-                ->where('pelanggan_id', $user->id);
-
-            $stats = [
-                'total' => (clone $query)->count(),
-
-                'verifikasi' => (clone $query)
-                    ->where(
-                        'status_pemesanan',
-                        'Menunggu Verifikasi'
-                    )->count(),
-
-                'pembayaran' => (clone $query)
-                    ->where(
-                        'status_pemesanan',
-                        'Menunggu Pembayaran'
-                    )->count(),
-
-                'siap' => (clone $query)
-                    ->where(
-                        'status_pemesanan',
-                        'Siap Dikerjakan'
-                    )->count(),
-
-                'pengerjaan' => (clone $query)
-                    ->where(
-                        'status_pemesanan',
-                        'Dalam Pengerjaan'
-                    )->count(),
-
-                'selesai' => (clone $query)
-                    ->where(
-                        'status_pemesanan',
-                        'Selesai'
-                    )->count(),
-            ];
-        }
-
-        return view(
-            'pelanggan.dashboard',
-            compact('stats')
-        );
+        return redirect()->route('pemesanan.index');
     }
 
     // Dashboard Petugas
@@ -323,7 +271,7 @@ class AuthController extends Controller
     {
         return match ($this->getRoleName($user)) {
             'admin' => 'dashboard',
-            'pelanggan' => 'landing',
+            'pelanggan' => 'pemesanan.index',
             'petugas' => 'petugas.dashboard',
             default => abort(403),
         };

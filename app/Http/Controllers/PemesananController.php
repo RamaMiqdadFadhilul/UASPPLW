@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -16,16 +17,59 @@ class PemesananController extends Controller
     public function index(Request $request)
     {
         $pelangganId = $this->getPelangganId($request);
+        $status = $request->query('status', 'Semua');
+        $search = trim((string) $request->query('search', ''));
 
-        $pemesanan = Pemesanan::where(
-                'pelanggan_id',
-                $pelangganId
-            )
+        $baseQuery = Pemesanan::where('pelanggan_id', $pelangganId);
+
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status_pemesanan, COUNT(*) as jumlah')
+            ->groupBy('status_pemesanan')
+            ->pluck('jumlah', 'status_pemesanan');
+
+        $query = clone $baseQuery;
+
+        if ($status === 'Tidak Berhasil') {
+            $query->whereIn('status_pemesanan', [
+                Pemesanan::STATUS_DITOLAK,
+                Pemesanan::STATUS_DIBATALKAN,
+            ]);
+        } elseif ($status !== 'Semua') {
+            $allowedStatuses = [
+                Pemesanan::STATUS_MENUNGGU_VERIFIKASI,
+                Pemesanan::STATUS_MENUNGGU_PEMBAYARAN,
+                Pemesanan::STATUS_SIAP_DIKERJAKAN,
+                Pemesanan::STATUS_DALAM_PENGERJAAN,
+                Pemesanan::STATUS_SELESAI,
+            ];
+
+            if (in_array($status, $allowedStatuses, true)) {
+                $query->where('status_pemesanan', $status);
+            } else {
+                $status = 'Semua';
+            }
+        }
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('nomor_pemesanan', 'ilike', "%{$search}%")
+                    ->orWhere('alamat_pengerjaan', 'ilike', "%{$search}%");
+            });
+        }
+
+        $pemesanan = $query
+            ->with('detailPemesanan.layanan')
             ->latest('created_at')
             ->orderByDesc('id')
-            ->paginate(10);
+            ->paginate(8)
+            ->withQueryString();
 
-        return view('pelanggan.pemesanan.index', compact('pemesanan'));
+        return view('pelanggan.pemesanan.index', compact(
+            'pemesanan',
+            'status',
+            'search',
+            'statusCounts',
+        ));
     }
 
     public function create(Request $request)
@@ -35,7 +79,17 @@ class PemesananController extends Controller
         $layanan = DB::table('layanan')
             ->where('is_active', true)
             ->orderBy('nama_layanan')
-            ->get();
+            ->get()
+            ->map(function ($item) {
+                $item->jenis_properti_ids = DB::table('layanan_jenis_properti')
+                    ->where('layanan_id', $item->id_layanan)
+                    ->pluck('jenis_properti_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->values()
+                    ->all();
+
+                return $item;
+            });
 
         $jenisProperti = DB::table('jenis_properti')
             ->where('is_active', true)
@@ -311,10 +365,42 @@ class PemesananController extends Controller
             ->orderBy('detail_pemesanan.id')
             ->get();
 
+        $dokumentasi = DB::table('dokumentasi_pekerjaan as d')
+            ->join('pekerjaan as j', 'j.id', '=', 'd.pekerjaan_id')
+            ->join('penugasan as t', 't.id', '=', 'j.penugasan_id')
+            ->where('t.pemesanan_id', $pemesanan->id)
+            ->select('d.id', 'd.jenis_foto', 'd.keterangan', 'd.created_at')
+            ->orderBy('d.created_at')
+            ->get();
+
         return view('pelanggan.pemesanan.show', compact(
             'pemesanan',
             'detailPemesanan',
+            'dokumentasi',
         ));
+    }
+
+    // Dokumentasi hanya dapat dilihat oleh pemilik pesanan.
+    public function photo(Request $request, int $pemesanan, int $foto)
+    {
+        $pelangganId = $this->getPelangganId($request);
+
+        $dokumen = DB::table('dokumentasi_pekerjaan as d')
+            ->join('pekerjaan as j', 'j.id', '=', 'd.pekerjaan_id')
+            ->join('penugasan as t', 't.id', '=', 'j.penugasan_id')
+            ->join('pemesanan as p', 'p.id', '=', 't.pemesanan_id')
+            ->where('p.id', $pemesanan)
+            ->where('p.pelanggan_id', $pelangganId)
+            ->where('d.id', $foto)
+            ->value('d.path_foto');
+
+        abort_unless($dokumen, 404);
+        abort_unless(Storage::disk('local')->exists($dokumen), 404);
+
+        return Storage::disk('local')->response($dokumen, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function formatNominal(int $nominal): string

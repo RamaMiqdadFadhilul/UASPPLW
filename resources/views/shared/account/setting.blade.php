@@ -9,33 +9,13 @@
 </head>
 <body class="bg-light text-dark">
 
-    {{-- Navbar --}}
-    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="{{ url('/') }}">
-                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-2" style="width: 32px; height: 32px;">
-                    <i class="bi bi-house-check-fill"></i>
-                </span>
-                <span>CleanCare</span>
-            </a>
-
-            <div class="d-flex align-items-center gap-2">
-                <a href="{{ url('/') }}" class="btn btn-sm btn-outline-secondary px-3">
-                    <i class="bi bi-arrow-left me-1"></i>Beranda
-                </a>
-                <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-danger px-3">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    @include('layouts.partials.customer-navbar')
 
     <div class="container py-5">
         <div class="mb-4">
             <h1 class="h4 fw-bold mb-1">Pengaturan Akun</h1>
             <p class="text-secondary small mb-0">
-                Kelola informasi profil, nomor HP, alamat layanan tersimpan, dan pantau riwayat pemesanan Anda.
+                Kelola informasi profil, nomor HP, dan alamat layanan tersimpan.
             </p>
         </div>
 
@@ -62,9 +42,6 @@
                     </button>
                     <button id="btn-tab-alamat" class="list-group-item list-group-item-action d-flex align-items-center gap-2" data-bs-toggle="list" data-bs-target="#tab-alamat" type="button" role="tab">
                         <i class="bi bi-geo-alt"></i> Daftar Alamat
-                    </button>
-                    <button id="btn-tab-riwayat" class="list-group-item list-group-item-action d-flex align-items-center gap-2" data-bs-toggle="list" data-bs-target="#tab-riwayat" type="button" role="tab">
-                        <i class="bi bi-clock-history"></i> Riwayat Pemesanan
                     </button>
                 </div>
             </div>
@@ -366,60 +343,7 @@
                         </div>
                     </div>
 
-                    {{-- Tab 3: Riwayat Pemesanan --}}
-                    <div class="tab-pane fade" id="tab-riwayat" role="tabpanel">
-                        <div class="card border rounded-3 shadow-sm">
-                            <div class="card-body p-4">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h2 class="h6 fw-bold mb-0">Riwayat Pemesanan</h2>
-                                    @if (Route::has('pemesanan.index'))
-                                        <a href="{{ route('pemesanan.index') }}" class="btn btn-sm btn-outline-primary">
-                                            Lihat Semua Pesanan
-                                        </a>
-                                    @endif
-                                </div>
 
-                                @if ($riwayatPemesanan->isEmpty())
-                                    <div class="text-center text-secondary small py-4 border rounded-3 bg-light">
-                                        Belum ada riwayat pemesanan.
-                                    </div>
-                                @else
-                                    <div class="table-responsive">
-                                        <table class="table table-sm align-middle mb-0">
-                                            <thead class="table-light">
-                                                <tr>
-                                                    <th>ID</th>
-                                                    <th>Tanggal Jadwal</th>
-                                                    <th>Status</th>
-                                                    <th class="text-end">Aksi</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach ($riwayatPemesanan as $pesanan)
-                                                    <tr>
-                                                        <td class="fw-semibold">#{{ $pesanan->id }}</td>
-                                                        <td>{{ $pesanan->tanggal_jadwal ?? '-' }}</td>
-                                                        <td>
-                                                            <span class="badge bg-primary-subtle text-primary">
-                                                                {{ $pesanan->status_pemesanan ?? '-' }}
-                                                            </span>
-                                                        </td>
-                                                        <td class="text-end">
-                                                            @if (Route::has('pemesanan.show'))
-                                                                <a href="{{ route('pemesanan.show', $pesanan->id) }}" class="btn btn-sm btn-outline-secondary">
-                                                                    Detail
-                                                                </a>
-                                                            @endif
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
 
                 </div>
             </div>
@@ -437,11 +361,6 @@
                 const alamatBtn = document.getElementById('btn-tab-alamat');
                 if (alamatBtn) {
                     bootstrap.Tab.getOrCreateInstance(alamatBtn).show();
-                }
-            } else if (activeTab === 'riwayat') {
-                const riwayatBtn = document.getElementById('btn-tab-riwayat');
-                if (riwayatBtn) {
-                    bootstrap.Tab.getOrCreateInstance(riwayatBtn).show();
                 }
             }
         });
