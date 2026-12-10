@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             KategoriLayananSeeder::class,
+            JenisPropertiSeeder::class,
             LayananSeeder::class,
         ]);
     }
