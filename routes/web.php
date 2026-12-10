@@ -209,6 +209,12 @@ Route::middleware([
             'store'
         ])->name('store');
 
+        Route::get('/{pemesanan}/dokumentasi/{foto}', [
+            PemesananController::class,
+            'photo'
+        ])->whereNumber(['pemesanan', 'foto'])
+            ->name('photo');
+
         Route::get('/{pemesanan}', [
             PemesananController::class,
             'show'
