@@ -79,7 +79,17 @@ class PemesananController extends Controller
         $layanan = DB::table('layanan')
             ->where('is_active', true)
             ->orderBy('nama_layanan')
-            ->get();
+            ->get()
+            ->map(function ($item) {
+                $item->jenis_properti_ids = DB::table('layanan_jenis_properti')
+                    ->where('layanan_id', $item->id_layanan)
+                    ->pluck('jenis_properti_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->values()
+                    ->all();
+
+                return $item;
+            });
 
         $jenisProperti = DB::table('jenis_properti')
             ->where('is_active', true)
