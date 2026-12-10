@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -354,10 +355,42 @@ class PemesananController extends Controller
             ->orderBy('detail_pemesanan.id')
             ->get();
 
+        $dokumentasi = DB::table('dokumentasi_pekerjaan as d')
+            ->join('pekerjaan as j', 'j.id', '=', 'd.pekerjaan_id')
+            ->join('penugasan as t', 't.id', '=', 'j.penugasan_id')
+            ->where('t.pemesanan_id', $pemesanan->id)
+            ->select('d.id', 'd.jenis_foto', 'd.keterangan', 'd.created_at')
+            ->orderBy('d.created_at')
+            ->get();
+
         return view('pelanggan.pemesanan.show', compact(
             'pemesanan',
             'detailPemesanan',
+            'dokumentasi',
         ));
+    }
+
+    // Dokumentasi hanya dapat dilihat oleh pemilik pesanan.
+    public function photo(Request $request, int $pemesanan, int $foto)
+    {
+        $pelangganId = $this->getPelangganId($request);
+
+        $dokumen = DB::table('dokumentasi_pekerjaan as d')
+            ->join('pekerjaan as j', 'j.id', '=', 'd.pekerjaan_id')
+            ->join('penugasan as t', 't.id', '=', 'j.penugasan_id')
+            ->join('pemesanan as p', 'p.id', '=', 't.pemesanan_id')
+            ->where('p.id', $pemesanan)
+            ->where('p.pelanggan_id', $pelangganId)
+            ->where('d.id', $foto)
+            ->value('d.path_foto');
+
+        abort_unless($dokumen, 404);
+        abort_unless(Storage::disk('local')->exists($dokumen), 404);
+
+        return Storage::disk('local')->response($dokumen, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function formatNominal(int $nominal): string
