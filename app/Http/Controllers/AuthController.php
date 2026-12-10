@@ -271,7 +271,7 @@ class AuthController extends Controller
     {
         return match ($this->getRoleName($user)) {
             'admin' => 'dashboard',
-            'pelanggan' => 'pelanggan.dashboard',
+            'pelanggan' => 'pemesanan.index',
             'petugas' => 'petugas.dashboard',
             default => abort(403),
         };
