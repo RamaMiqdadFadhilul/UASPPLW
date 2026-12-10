@@ -193,7 +193,7 @@ class LaporanController extends Controller
 
         $moneyColumns = ['nominal'];
 
-        return view('laporan.index', compact(
+        return view('admin.laporan.index', compact(
             'title',
             'routeName',
             'description',
@@ -348,7 +348,7 @@ class LaporanController extends Controller
 
         $moneyColumns = ['pendapatan'];
 
-        return view('laporan.index', compact(
+        return view('admin.laporan.index', compact(
             'title',
             'routeName',
             'description',
@@ -524,7 +524,7 @@ class LaporanController extends Controller
 
         $moneyColumns = [];
 
-        return view('laporan.index', compact(
+        return view('admin.laporan.index', compact(
             'title',
             'routeName',
             'description',
@@ -690,7 +690,7 @@ class LaporanController extends Controller
 
         $moneyColumns = ['total_tagihan'];
 
-        return view('laporan.index', compact(
+        return view('admin.laporan.index', compact(
             'title',
             'routeName',
             'description',
