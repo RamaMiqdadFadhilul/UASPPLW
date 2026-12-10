@@ -278,7 +278,7 @@ class PemesananController extends Controller
         });
 
         return redirect()
-            ->route('pelanggan.pemesanan.show', $pemesanan)
+            ->route('pemesanan.show', $pemesanan)
             ->with(
                 'success',
                 'Pemesanan berhasil dibuat dan menunggu verifikasi admin.'
