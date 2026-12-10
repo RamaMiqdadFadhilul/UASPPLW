@@ -9,27 +9,7 @@
 </head>
 <body class="bg-light text-dark">
 
-    {{-- Navbar --}}
-    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="{{ url('/') }}">
-                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-2" style="width: 32px; height: 32px;">
-                    <i class="bi bi-house-check-fill"></i>
-                </span>
-                <span>CleanCare</span>
-            </a>
-
-            <div class="d-flex align-items-center gap-2">
-                <a href="{{ url('/') }}" class="btn btn-sm btn-outline-secondary px-3">
-                    <i class="bi bi-arrow-left me-1"></i>Beranda
-                </a>
-                <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-danger px-3">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    @include('layouts.partials.customer-navbar')
 
     <div class="container py-5">
         <div class="mb-4">
