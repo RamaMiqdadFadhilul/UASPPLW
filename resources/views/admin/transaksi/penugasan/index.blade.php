@@ -8,13 +8,6 @@
     Tugaskan petugas untuk pemesanan yang telah lunas.
 </p>
 
-@if ($errors->any())
-    <div class="alert alert-danger">
-        @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
-        @endforeach
-    </div>
-@endif
 
 @forelse ($pemesanan as $pesanan)
 
