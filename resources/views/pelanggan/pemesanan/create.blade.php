@@ -131,6 +131,7 @@
                         @endphp
 
                         <div class="border rounded p-3 mb-3 service-item"
+                             data-property-ids='@json($item->jenis_properti_ids)'
                              data-price="{{ $item->harga_satuan }}"
                              data-duration="{{ $item->estimasi_durasi }}">
 
@@ -607,6 +608,39 @@
             currency: 'IDR'
         });
 
+        function filterServicesByProperty() {
+            const propertyId = Number(propertyInput ? propertyInput.value : 0);
+            let visibleCount = 0;
+
+            serviceItems.forEach(function (item) {
+                const allowedPropertyIds = JSON.parse(item.dataset.propertyIds || '[]');
+                const compatible = propertyId > 0 && allowedPropertyIds.includes(propertyId);
+                const checkbox = item.querySelector('.service-check');
+                const quantity = item.querySelector('.service-qty');
+
+                item.classList.toggle('d-none', !compatible);
+                checkbox.disabled = !compatible;
+                if (!compatible) {
+                    checkbox.checked = false;
+                    quantity.disabled = true;
+                }
+                if (compatible) visibleCount++;
+            });
+
+            let emptyState = document.getElementById('noCompatibleServices');
+            if (!emptyState) {
+                emptyState = document.createElement('div');
+                emptyState.id = 'noCompatibleServices';
+                emptyState.className = 'alert alert-warning';
+                emptyState.textContent = 'Belum ada layanan yang tersedia untuk jenis properti ini. Silakan pilih alamat atau jenis properti lain.';
+                const container = document.querySelector('.service-item')?.parentElement;
+                if (container) container.append(emptyState);
+            }
+            if (emptyState) emptyState.classList.toggle('d-none', visibleCount > 0);
+
+            calculateTotal();
+        }
+
         function applySavedAddress(radio) {
             if (!radio) {
                 return;
@@ -616,9 +650,10 @@
                 addressTextarea.value = radio.dataset.address;
             }
 
-            if (propertyInput && radio.dataset.property) {
-                propertyInput.value = radio.dataset.property;
+            if (propertyInput) {
+                propertyInput.value = radio.dataset.property || '';
             }
+            filterServicesByProperty();
         }
 
         addressRadios.forEach(function (radio) {
@@ -754,6 +789,7 @@
 
         });
 
+        filterServicesByProperty();
         calculateTotal();
 
     });
