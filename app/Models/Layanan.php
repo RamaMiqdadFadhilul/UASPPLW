@@ -35,4 +35,16 @@ class Layanan extends Model
     {
         return $this->belongsTo(KategoriLayanan::class, 'id_kategori', 'id_kategori');
     }
+
+    public function jenisProperti()
+    {
+        return $this->belongsToMany(
+            JenisProperti::class,
+            'layanan_jenis_properti',
+            'layanan_id',
+            'jenis_properti_id',
+            'id_layanan',
+            'id'
+        )->withTimestamps();
+    }
 }
