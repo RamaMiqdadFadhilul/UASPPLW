@@ -389,6 +389,15 @@
                         Pemesanan kamu sedang menunggu verifikasi dari admin.
                     </div>
 
+                @elseif ($pemesanan->status_pemesanan === 'Menunggu Verifikasi Pembayaran')
+
+                    <h6 class="fw-bold mb-3">Pembayaran</h6>
+
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-hourglass-split me-1"></i>
+                        Bukti pembayaran sudah dikirim. Silakan tunggu verifikasi admin.
+                    </div>
+
                 @elseif ($pemesanan->status_pemesanan === 'Menunggu Pembayaran')
 
                     <h6 class="fw-bold mb-3">Pembayaran</h6>

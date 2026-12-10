@@ -55,22 +55,6 @@
 
 <main class="container booking-container py-4">
 
-    <div class="d-flex flex-wrap gap-2 mb-4">
-
-        <a href="{{ route('pemesanan.index') }}"
-           class="btn btn-outline-primary">
-            <i class="bi bi-clock-history"></i>
-            Riwayat Pemesanan
-        </a>
-
-        <a href="{{ route('pemesanan.create') }}"
-           class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i>
-            Buat Pemesanan
-        </a>
-
-    </div>
-
     @if (session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
