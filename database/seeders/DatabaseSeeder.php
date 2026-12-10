@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             KategoriLayananSeeder::class,
             JenisPropertiSeeder::class,
             LayananSeeder::class,
+            LayananJenisPropertiSeeder::class,
         ]);
     }
 }
