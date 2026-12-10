@@ -104,7 +104,7 @@ class UserController extends Controller
         });
 
         return redirect()
-            ->route('admin.master.users.index')
+            ->route('users.index')
             ->with(
                 'success',
                 'Akun dan profil petugas berhasil ditambahkan.'
@@ -154,7 +154,7 @@ class UserController extends Controller
         });
 
         return redirect()
-            ->route('admin.master.users.index')
+            ->route('users.index')
             ->with(
                 'success',
                 'Data akun petugas berhasil diperbarui.'
@@ -177,7 +177,7 @@ class UserController extends Controller
         });
 
         return redirect()
-            ->route('admin.master.users.index')
+            ->route('users.index')
             ->with(
                 'success',
                 'Akun petugas berhasil dinonaktifkan.'
