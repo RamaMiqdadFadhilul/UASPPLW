@@ -8,7 +8,7 @@
         <form method="POST" action="{{ route('kategori-layanan.update', $kategori->id_kategori) }}">
             @csrf
             @method('PUT')
-            @include('kategori-layanan._form')
+            @include('admin.master.kategori-layanan._form')
             <button type="submit" class="btn btn-primary">Perbarui</button>
             <a href="{{ route('kategori-layanan.index') }}" class="btn btn-secondary">Batal</a>
         </form>
