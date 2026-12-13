@@ -1,187 +1,243 @@
-# CleanCare
+# CleanCare — Property Cleaning & Maintenance Service Platform
 
-CleanCare adalah aplikasi layanan kebersihan dan perawatan properti. Aplikasi membantu pelanggan memilih layanan, membuat pemesanan, memantau proses pengerjaan, mengunggah pembayaran, dan memberikan ulasan. Admin mengelola data dan alur operasional, sedangkan petugas menangani pekerjaan yang ditugaskan.
+CleanCare adalah aplikasi web untuk mengelola layanan kebersihan dan perawatan properti. Platform ini menghubungkan pelanggan dengan admin dan petugas dalam satu alur layanan, mulai dari melihat katalog, membuat pemesanan, verifikasi, penugasan petugas, pelaksanaan pekerjaan, pembayaran, hingga pemberian rating dan ulasan.
 
-## Teknologi
+Proyek ini dikembangkan sebagai **Proyek Ujian Akhir Semester (UAS)** menggunakan Laravel.
 
-- Laravel 13
-- PHP 8.3 atau lebih baru (sesuai constraint `composer.json`)
-- PostgreSQL
-- Blade
-- Vite
+## Fitur Utama
+
+- **Katalog layanan publik** — Guest dapat melihat kategori dan daftar layanan yang tersedia.
+- **Autentikasi dan hak akses** — Register, login, logout, serta pembatasan akses berdasarkan role.
+- **Manajemen master data** — Admin mengelola role, pengguna, jenis properti, kategori layanan, dan layanan.
+- **Pemesanan layanan** — Pelanggan mengelola alamat dan membuat pemesanan berdasarkan layanan yang tersedia.
+- **Verifikasi pemesanan** — Admin memeriksa dan memproses permintaan pemesanan.
+- **Penugasan petugas** — Admin menetapkan petugas untuk menangani pemesanan.
+- **Pelaksanaan pekerjaan** — Petugas merespons penugasan, memperbarui tahapan pekerjaan, dan mengunggah dokumentasi foto sebelum/sesudah.
+- **Pembayaran** — Pelanggan mengunggah bukti pembayaran dan admin melakukan verifikasi.
+- **Rating dan ulasan** — Pelanggan dapat memberikan penilaian setelah pekerjaan selesai.
+- **Laporan operasional** — Admin dapat melihat laporan pendapatan, layanan terpopuler, produktivitas petugas, dan rekapitulasi pemesanan.
 
 ## Peran Pengguna
 
-| Peran | Tanggung jawab utama |
+| Peran | Hak akses dan tanggung jawab |
 |---|---|
-| Guest | Melihat landing page dan katalog layanan, login, serta registrasi |
-| Pelanggan | Mengelola profil/alamat, membuat pemesanan, mengunggah pembayaran, dan memberi ulasan |
-| Admin | Mengelola master data dan pengguna, memverifikasi pemesanan/pembayaran, menugaskan petugas, serta melihat laporan |
-| Petugas | Merespons penugasan, menjalankan pekerjaan, dan mengunggah dokumentasi sebelum/sesudah |
+| Guest | Melihat landing page dan katalog layanan, melakukan registrasi, serta login. |
+| Pelanggan | Mengelola profil dan alamat, membuat serta memantau pemesanan, mengunggah bukti pembayaran, dan memberikan rating/ulasan. |
+| Admin | Mengelola master data dan pengguna, memverifikasi pemesanan dan pembayaran, menugaskan petugas, serta mengakses laporan. |
+| Petugas | Melihat penugasan, merespons pekerjaan, memperbarui progres pelaksanaan, dan mengunggah dokumentasi pekerjaan. |
 
-## Struktur View Blade
+## Modul Sistem
 
-View dikelompokkan berdasarkan area akses agar mudah ditemukan dan dipelihara:
+### Master Data
 
-```text
-resources/views/
-├── admin/
-│   ├── dashboard.blade.php
-│   ├── master/
-│   │   ├── jenis-properti/
-│   │   ├── kategori-layanan/
-│   │   ├── layanan/
-│   │   ├── roles/
-│   │   └── users/
-│   ├── laporan/
-│   └── transaksi/
-│       ├── penugasan/
-│       ├── verifikasi-pemesanan/
-│       └── verifikasi-pembayaran/
-├── pelanggan/
-│   ├── dashboard.blade.php
-│   ├── pemesanan/
-│   └── rating-ulasan/
-├── petugas/
-│   ├── dashboard.blade.php
-│   └── pekerjaan/
-├── shared/
-│   └── account/
-├── auth/
-├── layouts/
-├── landing.blade.php
-└── welcome.blade.php
-```
+| Kode | Modul | Deskripsi |
+|---|---|---|
+| M1 | Role | Pengelolaan role dan hak akses pengguna. |
+| M2 | User | Pengelolaan akun pengguna dan status akun. |
+| M3 | Jenis Properti | Pengelolaan jenis properti yang dilayani. |
+| M4 | Kategori Layanan | Pengelolaan kategori layanan kebersihan. |
+| M5 | Layanan | Pengelolaan informasi, harga, durasi, gambar, dan cakupan jenis properti untuk setiap layanan. |
 
-**Konvensi penamaan dan penulisan:**
-- Gunakan nama folder `kebab-case` dan nama file Blade sesuai fungsi: `index.blade.php`, `create.blade.php`, `edit.blade.php`, dan `show.blade.php`.
-- View admin, pelanggan, dan petugas ditempatkan di folder role masing-masing.
-- Komponen/partial form menggunakan awalan underscore, misalnya `_form.blade.php`, dan dipanggil dengan namespace view lengkap.
-- Layout bersama ditempatkan di `layouts/`; view tidak mengulang kerangka HTML global jika dapat menggunakan layout.
-- Nama route tidak diubah oleh pemindahan view. Controller hanya diarahkan ke namespace view yang baru.
+### Transaksi dan Operasional
 
-## Master Data
+| Kode | Modul | Deskripsi |
+|---|---|---|
+| T1 | Pemesanan | Pelanggan membuat pemesanan beserta detail layanan dan alamat properti. |
+| T2 | Verifikasi Pemesanan | Admin memeriksa dan memberikan keputusan atas pemesanan. |
+| T3 | Penugasan Petugas | Admin menetapkan petugas untuk pemesanan yang diproses. |
+| T4 | Pelaksanaan Pekerjaan | Petugas merespons penugasan, menjalankan pekerjaan, memperbarui status, dan mengunggah dokumentasi. |
+| T5 | Pembayaran | Pelanggan mengirim bukti pembayaran dan admin memverifikasi pembayaran. |
+| T6 | Rating dan Ulasan | Pelanggan memberikan penilaian terhadap layanan yang telah diselesaikan. |
 
-- Role
-- User
-- Jenis Properti
-- Kategori Layanan
-- Layanan
+### Laporan
 
-Relasi layanan dan jenis properti disimpan pada tabel pivot `layanan_jenis_properti`.
+- **R1 — Laporan Pendapatan**
+- **R2 — Laporan Layanan Terpopuler**
+- **R3 — Laporan Produktivitas Petugas**
+- **R4 — Rekapitulasi Pemesanan**
 
-## Transaksi dan Alur Operasional
+## Alur Bisnis
 
-1. Pemesanan pelanggan: header `pemesanan` dan detail `detail_pemesanan` disimpan dalam transaksi database.
-2. Verifikasi pemesanan oleh admin.
-3. Penugasan petugas oleh admin.
-4. Pelaksanaan pekerjaan oleh petugas, termasuk dokumentasi foto sebelum dan sesudah.
-5. Pembayaran pelanggan dan verifikasi pembayaran oleh admin.
-6. Rating dan ulasan setelah pekerjaan selesai.
+1. Guest melihat katalog layanan yang tersedia.
+2. Pelanggan melakukan registrasi atau login, melengkapi profil dan alamat properti.
+3. Pelanggan memilih layanan dan membuat pemesanan.
+4. Admin memeriksa pemesanan dan melakukan verifikasi.
+5. Admin menugaskan petugas untuk pemesanan yang telah diproses.
+6. Petugas merespons penugasan dan menjalankan pekerjaan sesuai tahapan yang tersedia.
+7. Petugas mengunggah dokumentasi pekerjaan sebagai catatan pelaksanaan.
+8. Pelanggan mengunggah bukti pembayaran, kemudian admin memverifikasinya.
+9. Setelah pekerjaan selesai, pelanggan dapat memberikan rating dan ulasan.
+10. Admin memantau aktivitas melalui laporan operasional.
 
-## Laporan
+## Teknologi
 
-- Laporan pendapatan.
-- Laporan layanan terpopuler.
-- Laporan produktivitas petugas.
-- Rekapitulasi pemesanan.
+| Teknologi | Keterangan |
+|---|---|
+| PHP | ^8.3 |
+| Laravel | ^13.17 |
+| Database | PostgreSQL |
+| Frontend | Blade |
+| Build tool | Vite |
+| CSS | Tailwind CSS 4 |
+| Testing | Pest |
 
-## Persyaratan
+## Persyaratan Sistem
 
-- PHP sesuai batasan versi pada `composer.json`.
+Pastikan perangkat pengembangan telah memiliki:
+
+- PHP 8.3 atau versi yang memenuhi constraint proyek.
 - Composer.
 - Node.js dan npm.
 - PostgreSQL.
+- Git.
 
 ## Instalasi dan Menjalankan Aplikasi
 
-1. Clone repository:
+### 1. Clone repository
 
-   ```bash
-   git clone https://github.com/RamaMiqdadFadhilul/UASPPLW.git
-   cd UASPPLW
-   ```
+```bash
+git clone https://github.com/RamaMiqdadFadhilul/UASPPLW.git
+cd UASPPLW
+```
 
-2. Install dependency PHP dan JavaScript:
+### 2. Install dependencies
 
-   ```bash
-   composer install
-   npm install
-   ```
+```bash
+composer install
+npm install
+```
 
-3. Siapkan environment:
+### 3. Siapkan file environment
 
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+Linux/macOS/Git Bash:
 
-   Pada Windows Command Prompt, gunakan `copy .env.example .env`.
+```bash
+cp .env.example .env
+```
 
-4. Atur koneksi PostgreSQL pada `.env`:
+Windows Command Prompt:
 
-   ```env
-   DB_CONNECTION=pgsql
-   DB_HOST=127.0.0.1
-   DB_PORT=5432
-   DB_DATABASE=cleancare
-   DB_USERNAME=postgres
-   DB_PASSWORD=password_postgres
-   ```
+```bat
+copy .env.example .env
+```
 
-   Buat database `cleancare` terlebih dahulu dan sesuaikan username/password dengan konfigurasi lokal.
+Buat application key:
 
-5. Jalankan migration dan seeder:
+```bash
+php artisan key:generate
+```
 
-   ```bash
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
+### 4. Konfigurasi database
 
-6. Jalankan aplikasi dan Vite pada dua terminal:
+Buat database PostgreSQL, misalnya `cleancare`, lalu sesuaikan konfigurasi database pada file `.env`:
 
-   ```bash
-   php artisan serve
-   ```
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=cleancare
+DB_USERNAME=postgres
+DB_PASSWORD=password_postgres
+```
 
-   ```bash
-   npm run dev
-   ```
+Sesuaikan nama database, username, dan password dengan konfigurasi PostgreSQL lokal.
 
-7. Buka alamat yang ditampilkan oleh `php artisan serve` pada browser.
+### 5. Jalankan migration dan seeder
 
-## Akun Demo Seeder
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
 
-Seeder akun demo hanya membuat akun pada environment `local` atau `testing`.
+Perintah tersebut membuat struktur tabel dan mengisi data awal seperti role, akun demo, kategori layanan, jenis properti, serta data layanan.
 
-| Peran | Email | Password |
+### 6. Jalankan aplikasi
+
+Jalankan server Laravel:
+
+```bash
+php artisan serve
+```
+
+Jalankan Vite pada terminal terpisah:
+
+```bash
+npm run dev
+```
+
+Buka URL lokal yang ditampilkan oleh Laravel Development Server, umumnya http://127.0.0.1:8000.
+
+## Akun Demo
+
+Seeder akun demo dijalankan hanya pada environment `local` atau `testing`.
+
+| Role | Email | Password |
 |---|---|---|
-| Admin | admin@cleancare.test | CleanCare123! |
-| Pelanggan | pelanggan@cleancare.test | CleanCare123! |
-| Petugas | petugas@cleancare.test | CleanCare123! |
+| Admin | `admin@cleancare.test` | `CleanCare123!` |
+| Pelanggan | `pelanggan@cleancare.test` | `CleanCare123!` |
+| Petugas | `petugas@cleancare.test` | `CleanCare123!` |
 
-Ganti password demo sebelum aplikasi digunakan di lingkungan publik.
+> Akun di atas ditujukan untuk kebutuhan pengembangan dan demonstrasi lokal. Jangan gunakan kredensial demo pada lingkungan produksi.
+
+## Struktur Direktori
+
+Gambaran struktur utama proyek:
+
+```text
+UASPPLW/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   └── Middleware/
+│   └── Models/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+│       ├── admin/
+│       ├── pelanggan/
+│       ├── petugas/
+│       ├── auth/
+│       └── layouts/
+├── routes/
+│   └── web.php
+├── tests/
+├── .env.example
+├── composer.json
+└── package.json
+```
 
 ## Pengujian
 
-Jalankan test suite:
+Jalankan seluruh automated test menggunakan:
 
 ```bash
 php artisan test
 ```
 
-Pastikan environment testing menggunakan database pengujian terpisah. Jangan menjalankan test dengan konfigurasi database produksi.
+Gunakan database khusus testing dan pastikan konfigurasi pengujian tidak mengarah ke database yang berisi data penting.
 
 ## Anggota Kelompok
 
-Lengkapi nama anggota dan tanggung jawab sesuai pembagian kerja kelompok.
+| Nama | NIM | Peran |
+|---|---|---|
+| Nurzavi Ananda Putra | 434251131 | Anggota 1 |
+| Rakhmat Faiz Fathoha Ramsya | 434251134 | Anggota 2 |
+| Rama Miqdad Fadhilul Umam | 434251135 | Anggota 3 |
+| Zayyan Ahmad Dzaki Wibowo | 434251145 | Anggota 4 |
 
-| Nama | NIM | Tanggung jawab |
-|---|---|
-| Nurzavi Ananda Putra        | 434251131 | Isi tanggung jawab |
-| RAKHMAT FAIZ FATHOHA RAMSYA | 434251134 | Isi tanggung jawab |
-| Rama Miqdad Fadhilul Umam   | 434251135 | Isi tanggung jawab |
-| Zayyan Ahmad Dzaki Wibowo   | 434251145 | Isi tanggung jawab |
+## Catatan Pengembangan
 
-## ERD
+- Route aplikasi didefinisikan pada `routes/web.php`.
+- Pengelompokan route menggunakan middleware autentikasi dan ability/permission sesuai role.
+- Struktur database dikelola melalui Laravel migrations.
+- Data awal dikelola melalui `DatabaseSeeder` dan seeder khusus setiap master data.
+- File dokumentasi pekerjaan dan bukti pembayaran menggunakan mekanisme penyimpanan file Laravel.
 
+---
+
+**CleanCare — Proyek UAS Laravel**
