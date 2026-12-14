@@ -11,7 +11,6 @@ use App\Http\Requests\VerifikasiPembayaranRequest;
 class VerifikasiPembayaranController extends Controller
 {
     // Menampilkan daftar pembayaran untuk diverifikasi admin.
-    
     public function index(Request $request)
     {
         $search = $request->input('search');
@@ -39,7 +38,6 @@ class VerifikasiPembayaranController extends Controller
         ));
     }
 
-
     // Menampilkan detail pembayaran.
     public function show(Pembayaran $pembayaran)
     {
@@ -60,7 +58,6 @@ class VerifikasiPembayaranController extends Controller
         $data = $request->validated();
 
         DB::transaction(function () use ($request, $pembayaran, $data) {
-
             $pembayaran = Pembayaran::whereKey($pembayaran->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -73,6 +70,12 @@ class VerifikasiPembayaranController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $statusSebelumnya = $pemesanan->status_pemesanan;
+            $diterima = $data['keputusan'] === 'Lunas';
+            $statusBaru = $diterima
+                ? Pemesanan::STATUS_SIAP_DIKERJAKAN
+                : Pemesanan::STATUS_MENUNGGU_PEMBAYARAN;
+
             $pembayaran->update([
                 'status_pembayaran' => $data['keputusan'],
                 'catatan_admin' => $data['catatan_admin'] ?? null,
@@ -80,10 +83,25 @@ class VerifikasiPembayaranController extends Controller
                 'waktu_verifikasi' => now(),
             ]);
 
-            // Jika pembayaran diterima, pesanan siap dikerjakan.
-            if ($data['keputusan'] === 'Lunas') {
-                $pemesanan->update([
-                    'status_pemesanan' => 'Siap Dikerjakan',
+            // Pembayaran yang ditolak dapat diajukan ulang oleh pelanggan.
+            $pemesanan->update([
+                'status_pemesanan' => $statusBaru,
+            ]);
+
+            if (
+                $statusSebelumnya !== $statusBaru
+                && DB::getSchemaBuilder()->hasTable('riwayat_status_pemesanan')
+            ) {
+                DB::table('riwayat_status_pemesanan')->insert([
+                    'pemesanan_id' => $pemesanan->id,
+                    'status_sebelumnya' => $statusSebelumnya,
+                    'status_baru' => $statusBaru,
+                    'diubah_oleh' => $request->user()->id,
+                    'keterangan' => $diterima
+                        ? 'Pembayaran diverifikasi dan dinyatakan lunas.'
+                        : 'Pembayaran ditolak. Pelanggan dapat mengirim bukti pembayaran ulang. Alasan: ' . ($data['catatan_admin'] ?? '-'),
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
         });
