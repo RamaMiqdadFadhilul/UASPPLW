@@ -11,9 +11,9 @@ Proyek ini dikembangkan sebagai **Proyek Ujian Akhir Semester (UAS)** menggunaka
 - **Manajemen master data** — Admin mengelola role, pengguna, jenis properti, kategori layanan, dan layanan.
 - **Pemesanan layanan** — Pelanggan mengelola alamat dan membuat pemesanan berdasarkan layanan yang tersedia.
 - **Verifikasi pemesanan** — Admin memeriksa dan memproses permintaan pemesanan.
-- **Penugasan petugas** — Admin menetapkan petugas untuk menangani pemesanan.
+- **Pembayaran** — Pelanggan mengunggah bukti pembayaran dan admin melakukan verifikasi. Jika bukti ditolak, pelanggan dapat mengirim ulang setelah memperbaiki bukti.
+- **Penugasan petugas** — Admin menetapkan petugas untuk pemesanan yang pembayarannya telah lunas.
 - **Pelaksanaan pekerjaan** — Petugas merespons penugasan, memperbarui tahapan pekerjaan, dan mengunggah dokumentasi foto sebelum/sesudah.
-- **Pembayaran** — Pelanggan mengunggah bukti pembayaran dan admin melakukan verifikasi.
 - **Rating dan ulasan** — Pelanggan dapat memberikan penilaian setelah pekerjaan selesai.
 - **Laporan operasional** — Admin dapat melihat laporan pendapatan, layanan terpopuler, produktivitas petugas, dan rekapitulasi pemesanan.
 
@@ -44,9 +44,9 @@ Proyek ini dikembangkan sebagai **Proyek Ujian Akhir Semester (UAS)** menggunaka
 |---|---|---|
 | T1 | Pemesanan | Pelanggan membuat pemesanan beserta detail layanan dan alamat properti. |
 | T2 | Verifikasi Pemesanan | Admin memeriksa dan memberikan keputusan atas pemesanan. |
-| T3 | Penugasan Petugas | Admin menetapkan petugas untuk pemesanan yang diproses. |
-| T4 | Pelaksanaan Pekerjaan | Petugas merespons penugasan, menjalankan pekerjaan, memperbarui status, dan mengunggah dokumentasi. |
-| T5 | Pembayaran | Pelanggan mengirim bukti pembayaran dan admin memverifikasi pembayaran. |
+| T3 | Pembayaran | Pelanggan mengirim bukti pembayaran dan admin memverifikasi pembayaran. |
+| T4 | Penugasan Petugas | Admin menetapkan petugas setelah pembayaran dinyatakan lunas. |
+| T5 | Pelaksanaan Pekerjaan | Petugas merespons penugasan, menjalankan pekerjaan, memperbarui status, dan mengunggah dokumentasi. |
 | T6 | Rating dan Ulasan | Pelanggan memberikan penilaian terhadap layanan yang telah diselesaikan. |
 
 ### Laporan
@@ -62,12 +62,13 @@ Proyek ini dikembangkan sebagai **Proyek Ujian Akhir Semester (UAS)** menggunaka
 2. Pelanggan melakukan registrasi atau login, melengkapi profil dan alamat properti.
 3. Pelanggan memilih layanan dan membuat pemesanan.
 4. Admin memeriksa pemesanan dan melakukan verifikasi.
-5. Admin menugaskan petugas untuk pemesanan yang telah diproses.
-6. Petugas merespons penugasan dan menjalankan pekerjaan sesuai tahapan yang tersedia.
-7. Petugas mengunggah dokumentasi pekerjaan sebagai catatan pelaksanaan.
-8. Pelanggan mengunggah bukti pembayaran, kemudian admin memverifikasinya.
-9. Setelah pekerjaan selesai, pelanggan dapat memberikan rating dan ulasan.
-10. Admin memantau aktivitas melalui laporan operasional.
+5. Pelanggan mengunggah bukti pembayaran.
+6. Admin memverifikasi pembayaran. Jika ditolak, pelanggan memperbaiki dan mengirim ulang bukti pembayaran.
+7. Setelah pembayaran dinyatakan lunas, admin menugaskan petugas.
+8. Petugas merespons penugasan dan menjalankan pekerjaan sesuai tahapan yang tersedia.
+9. Petugas mengunggah dokumentasi pekerjaan sebagai catatan pelaksanaan.
+10. Setelah pekerjaan selesai, pelanggan dapat memberikan rating dan ulasan.
+11. Admin memantau aktivitas melalui laporan operasional.
 
 ## Teknologi
 
@@ -82,8 +83,6 @@ Proyek ini dikembangkan sebagai **Proyek Ujian Akhir Semester (UAS)** menggunaka
 | Testing | Pest |
 
 ## Persyaratan Sistem
-
-Pastikan perangkat pengembangan telah memiliki:
 
 - PHP 8.3 atau versi yang memenuhi constraint proyek.
 - Composer.
@@ -149,23 +148,19 @@ php artisan migrate --seed
 php artisan storage:link
 ```
 
-Perintah tersebut membuat struktur tabel dan mengisi data awal seperti role, akun demo, kategori layanan, jenis properti, serta data layanan.
-
 ### 6. Jalankan aplikasi
-
-Jalankan server Laravel:
 
 ```bash
 php artisan serve
 ```
 
-Jalankan Vite pada terminal terpisah:
+Pada terminal terpisah:
 
 ```bash
 npm run dev
 ```
 
-Buka URL lokal yang ditampilkan oleh Laravel Development Server, umumnya http://127.0.0.1:8000.
+Buka URL lokal yang ditampilkan Laravel, umumnya http://127.0.0.1:8000.
 
 ## Akun Demo
 
@@ -177,11 +172,9 @@ Seeder akun demo dijalankan hanya pada environment `local` atau `testing`.
 | Pelanggan | `pelanggan@cleancare.test` | `CleanCare123!` |
 | Petugas | `petugas@cleancare.test` | `CleanCare123!` |
 
-> Akun di atas ditujukan untuk kebutuhan pengembangan dan demonstrasi lokal. Jangan gunakan kredensial demo pada lingkungan produksi.
+> Akun di atas ditujukan untuk pengembangan dan demonstrasi lokal. Jangan gunakan kredensial demo pada produksi.
 
 ## Struktur Direktori
-
-Gambaran struktur utama proyek:
 
 ```text
 UASPPLW/
@@ -198,11 +191,6 @@ UASPPLW/
 │   ├── css/
 │   ├── js/
 │   └── views/
-│       ├── admin/
-│       ├── pelanggan/
-│       ├── petugas/
-│       ├── auth/
-│       └── layouts/
 ├── routes/
 │   └── web.php
 ├── tests/
@@ -213,13 +201,13 @@ UASPPLW/
 
 ## Pengujian
 
-Jalankan seluruh automated test menggunakan:
+Jalankan automated test:
 
 ```bash
 php artisan test
 ```
 
-Gunakan database khusus testing dan pastikan konfigurasi pengujian tidak mengarah ke database yang berisi data penting.
+Gunakan database khusus testing dan pastikan konfigurasi tidak mengarah ke database berisi data penting.
 
 ## Anggota Kelompok
 
@@ -229,14 +217,6 @@ Gunakan database khusus testing dan pastikan konfigurasi pengujian tidak mengara
 | Rakhmat Faiz Fathoha Ramsya | 434251134 | Anggota 2 |
 | Rama Miqdad Fadhilul Umam | 434251135 | Anggota 3 |
 | Zayyan Ahmad Dzaki Wibowo | 434251145 | Anggota 4 |
-
-## Catatan Pengembangan
-
-- Route aplikasi didefinisikan pada `routes/web.php`.
-- Pengelompokan route menggunakan middleware autentikasi dan ability/permission sesuai role.
-- Struktur database dikelola melalui Laravel migrations.
-- Data awal dikelola melalui `DatabaseSeeder` dan seeder khusus setiap master data.
-- File dokumentasi pekerjaan dan bukti pembayaran menggunakan mekanisme penyimpanan file Laravel.
 
 ---
 
