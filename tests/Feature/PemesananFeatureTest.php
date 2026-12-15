@@ -90,7 +90,7 @@ class PemesananFeatureTest extends TestCase
         $this->pelanggan = User::factory()->create([
             'role_id' => $role->id,
             'is_active' => true,
-        ]);
+        ], 'id_jenis_properti');
 
        $this->pelangganId = $this->pelanggan->id;
 
@@ -240,7 +240,7 @@ class PemesananFeatureTest extends TestCase
         );
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $pemesanan->id,
+            'id_pemesanan' => $pemesanan->id,
             'pelanggan_id' => $this->pelangganId,
             'total_tagihan' => 550000,
             'status_pemesanan' => 'Menunggu Verifikasi',
@@ -448,7 +448,7 @@ class PemesananFeatureTest extends TestCase
         ]);
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $pemesanan->id,
+            'id_pemesanan' => $pemesanan->id,
             'total_tagihan' => 550000,
         ]);
     }
@@ -473,7 +473,7 @@ class PemesananFeatureTest extends TestCase
         $pemesanan = Pemesanan::firstOrFail();
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $pemesanan->id,
+            'id_pemesanan' => $pemesanan->id,
             'pelanggan_id' => $this->pelangganId,
             'total_tagihan' => 550000,
             'status_pemesanan' => 'Menunggu Verifikasi',

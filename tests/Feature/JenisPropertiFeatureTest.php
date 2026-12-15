@@ -92,7 +92,7 @@ class JenisPropertiFeatureTest extends TestCase
         $this->assertDatabaseCount('jenis_properti', 1);
 
         $this->assertDatabaseHas('jenis_properti', [
-            'id' => $this->properti->id,
+            'id_jenis_properti' => $this->properti->id,
             'nama_jenis' => 'Rumah',
             'is_active' => true,
         ]);
@@ -238,7 +238,7 @@ class JenisPropertiFeatureTest extends TestCase
             );
 
         $this->assertDatabaseHas('jenis_properti', [
-            'id' => $this->properti->id,
+            'id_jenis_properti' => $this->properti->id,
             'nama_jenis' => 'Ruko',
             'deskripsi' => 'Rumah toko',
             'is_active' => true,
@@ -258,7 +258,7 @@ class JenisPropertiFeatureTest extends TestCase
             );
 
         $this->assertDatabaseHas('jenis_properti', [
-            'id' => $this->properti->id,
+            'id_jenis_properti' => $this->properti->id,
             'is_active' => false,
         ]);
 
@@ -286,7 +286,7 @@ class JenisPropertiFeatureTest extends TestCase
             );
 
         $this->assertDatabaseHas('jenis_properti', [
-            'id' => $this->properti->id,
+            'id_jenis_properti' => $this->properti->id,
             'is_active' => true,
         ]);
     }

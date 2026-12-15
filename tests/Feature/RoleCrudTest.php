@@ -129,7 +129,7 @@ class RoleCrudTest extends TestCase
             ->assertRedirect(route('roles.index'));
 
         $this->assertDatabaseHas('roles', [
-            'id' => $role->id,
+            'id_role' => $role->id,
             'nama_role' => 'koordinator',
             'deskripsi' => 'Deskripsi baru',
         ]);
@@ -146,7 +146,7 @@ class RoleCrudTest extends TestCase
             ->assertRedirect(route('roles.index'));
 
         $this->assertDatabaseMissing('roles', [
-            'id' => $role->id,
+            'id_role' => $role->id,
         ]);
     }
 
@@ -160,7 +160,7 @@ class RoleCrudTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('roles', [
-            'id' => $role->id,
+            'id_role' => $role->id,
         ]);
     }
 
@@ -177,7 +177,7 @@ class RoleCrudTest extends TestCase
             ->assertRedirect(route('roles.index'));
 
         $this->assertDatabaseHas('roles', [
-            'id' => $role->id,
+            'id_role' => $role->id,
             'nama_role' => 'admin',
             'deskripsi' => 'Administrator utama',
         ]);
@@ -199,7 +199,7 @@ class RoleCrudTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('roles', [
-            'id' => $role->id,
+            'id_role' => $role->id,
         ]);
     }
 
