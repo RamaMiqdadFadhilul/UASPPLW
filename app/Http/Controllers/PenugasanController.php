@@ -74,6 +74,7 @@ class PenugasanController extends Controller
             $data
         ) {
             $pesanan = DB::table('pemesanan')
+                ->select('*', 'id_pemesanan as id')
                 ->where('id_pemesanan', $pemesanan)
                 ->lockForUpdate()
                 ->first();
@@ -207,7 +208,7 @@ class PenugasanController extends Controller
                         'waktu_penugasan' => now(),
                         'created_at' => now(),
                         'updated_at' => now(),
-                    ]);
+                    ], 'id_penugasan');
 
                 DB::table('pekerjaan')->insert([
                     'penugasan_id' => $penugasanId,

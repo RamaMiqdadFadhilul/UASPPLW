@@ -90,10 +90,12 @@ class PelaksanaanPekerjaanController extends Controller
         $tugas = $this->ownedAssignment($request, $penugasan);
 
         $pemesanan = DB::table('pemesanan')
+            ->select('*', 'id_pemesanan as id')
             ->where('id_pemesanan', $tugas->pemesanan_id)
             ->first();
 
         $pekerjaan = DB::table('pekerjaan')
+            ->select('*', 'id_pekerjaan as id')
             ->where('penugasan_id', $tugas->id)
             ->first();
 
@@ -460,6 +462,7 @@ class PelaksanaanPekerjaanController extends Controller
         int $id
     ): object {
         $tugas = DB::table('penugasan')
+            ->select('*', 'id_penugasan as id')
             ->where('id_penugasan', $id)
             ->where('petugas_id', $this->getPetugasId($request))
             ->first();
@@ -496,6 +499,7 @@ class PelaksanaanPekerjaanController extends Controller
             $initial = $this->ownedAssignment($request, $id);
 
             $pesanan = DB::table('pemesanan')
+                ->select('*', 'id_pemesanan as id')
                 ->where('id_pemesanan', $initial->pemesanan_id)
                 ->lockForUpdate()
                 ->first();
@@ -503,6 +507,7 @@ class PelaksanaanPekerjaanController extends Controller
             abort_if(!$pesanan, 404);
 
             $tugas = DB::table('penugasan')
+                ->select('*', 'id_penugasan as id')
                 ->where('id_penugasan', $id)
                 ->where('petugas_id', $initial->petugas_id)
                 ->where('pemesanan_id', $pesanan->id)
@@ -512,6 +517,7 @@ class PelaksanaanPekerjaanController extends Controller
             abort_if(!$tugas, 404);
 
             $pekerjaan = DB::table('pekerjaan')
+                ->select('*', 'id_pekerjaan as id')
                 ->where('penugasan_id', $tugas->id)
                 ->lockForUpdate()
                 ->first();

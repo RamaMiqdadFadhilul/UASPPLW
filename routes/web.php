@@ -243,6 +243,7 @@ Route::middleware([
 // T2 - Verifikasi Pemesanan
 Route::middleware([
     'auth',
+    'role:admin',
     'can:manage-master-data',
 ])->prefix('admin')
     ->name('admin.')
@@ -402,6 +403,7 @@ Route::middleware([
 // R1-R4 - Laporan Operasional Admin
 Route::middleware([
     'auth',
+    'role:admin',
     'can:manage-master-data',
 ])->prefix('laporan')
     ->name('laporan.')
