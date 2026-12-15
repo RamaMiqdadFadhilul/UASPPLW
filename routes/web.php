@@ -75,7 +75,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pelanggan/dashboard', [
         AuthController::class,
         'pelangganDashboard'
-    ])->middleware('can:make-booking')
+    ])->middleware(['role:pelanggan', 'can:make-booking'])
         ->name('pelanggan.dashboard');
 
     Route::get('/petugas/dashboard', [
@@ -206,6 +206,7 @@ Route::middleware([
 // T1 - Transaksi Pemesanan Pelanggan
 Route::middleware([
     'auth',
+    'role:pelanggan',
     'can:make-booking',
 ])->prefix('pemesanan')
     ->name('pemesanan.')
@@ -385,6 +386,7 @@ Route::middleware([
 // T7 - Rating dan Ulasan
 Route::middleware([
     'auth',
+    'role:pelanggan',
     'can:give-review',
 ])->group(function () {
 

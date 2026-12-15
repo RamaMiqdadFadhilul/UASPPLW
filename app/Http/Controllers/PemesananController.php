@@ -232,7 +232,7 @@ class PemesananController extends Controller
                     ->where('layanan_id', $layanan->id_layanan)
                     ->where(
                         'jenis_properti_id',
-                        $jenisProperti->id_jenis_properti_jenis_properti
+                        $jenisProperti->id_jenis_properti
                     )
                     ->exists();
 
@@ -301,7 +301,7 @@ class PemesananController extends Controller
             $payloadPemesanan = [
                 'nomor_pemesanan' => 'CC-' . Str::ulid(),
                 'pelanggan_id' => $pelangganId,
-                'jenis_properti_id' => $jenisProperti->id,
+                'jenis_properti_id' => $jenisProperti->id_jenis_properti,
                 'alamat_pengerjaan' => $alamatFinal,
                 'tanggal_jadwal' => $validated['tanggal_jadwal'],
                 'jam_mulai' => $validated['jam_mulai'],
@@ -312,7 +312,7 @@ class PemesananController extends Controller
             ];
 
             if ($alamatDipilih && Schema::hasColumn('pemesanan', 'alamat_pelanggan_id')) {
-                $payloadPemesanan['alamat_pelanggan_id'] = $alamatDipilih->id_alamat_pelanggan_alamat_pelanggan;
+                $payloadPemesanan['alamat_pelanggan_id'] = $alamatDipilih->id_alamat_pelanggan;
             }
 
             $pemesanan = Pemesanan::create($payloadPemesanan);

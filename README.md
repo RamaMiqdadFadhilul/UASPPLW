@@ -181,8 +181,14 @@ UASPPLW/
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
+│   │   │   ├── Admin/
+│   │   │   ├── Petugas/
+│   │   │   └── controller bersama (Auth, Pemesanan, Pembayaran, dll.)
 │   │   └── Middleware/
+│   │       └── CheckRole.php
 │   └── Models/
+│       └── Concerns/
+│           └── HasNamedPrimaryKey.php
 ├── database/
 │   ├── migrations/
 │   └── seeders/
@@ -198,6 +204,25 @@ UASPPLW/
 ├── composer.json
 └── package.json
 ```
+
+## Konvensi Database dan Akses Role
+
+- Primary key tabel aplikasi menggunakan nama eksplisit, misalnya `users.id_user`, `roles.id_role`, `pemesanan.id_pemesanan`, dan `jenis_properti.id_jenis_properti`.
+- Foreign key memakai nama relasi, misalnya `role_id`, `pelanggan_id`, `pemesanan_id`, dan `jenis_properti_id`; constraint menunjuk ke primary key yang sesuai.
+- Model Eloquent menetapkan `$primaryKey` serta foreign/owner key relasi secara eksplisit.
+- Middleware `CheckRole` didaftarkan dengan alias `role` di `bootstrap/app.php` dan digunakan bersama middleware izin (`can`) pada route admin, petugas, dan pelanggan.
+- Setiap modul CRUD master data menggunakan `_form.blade.php`, `create.blade.php`, `edit.blade.php`, dan `index.blade.php`.
+
+### Reset database setelah perubahan struktur
+
+Jika database lokal boleh dikosongkan, jalankan dari root proyek. Perintah ini menghapus seluruh tabel dan data pada database yang dikonfigurasi di `.env`, lalu menjalankan ulang migration dan seeder:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan storage:link
+```
+
+Pastikan `.env` menunjuk ke database pengembangan CleanCare, bukan database lain yang masih menyimpan data penting.
 
 ## Pengujian
 

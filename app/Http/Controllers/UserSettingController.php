@@ -151,7 +151,7 @@ class UserSettingController extends Controller
         ];
 
         if ($hasJenisProperti) {
-            $rules['jenis_properti_id'] = ['required', 'integer', 'exists:jenis_properti,id_jenis_properti_jenis_properti'];
+            $rules['jenis_properti_id'] = ['required', 'integer', 'exists:jenis_properti,id_jenis_properti'];
             $rules['label_alamat'] = ['nullable', 'string', 'max:50'];
         } else {
             $rules['label_alamat'] = ['required', 'string', 'max:50'];

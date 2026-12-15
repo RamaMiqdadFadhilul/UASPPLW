@@ -177,8 +177,8 @@ class LayananController extends Controller
         $validIds = [];
         if (Schema::hasTable('jenis_properti') && !empty($jenisPropertiIds)) {
             $validIds = DB::table('jenis_properti')
-                ->whereIn('id', array_map('intval', $jenisPropertiIds))
-                ->pluck('id')
+                ->whereIn('id_jenis_properti', array_map('intval', $jenisPropertiIds))
+                ->pluck('id_jenis_properti')
                 ->map(fn ($val) => (int) $val)
                 ->unique()
                 ->values()
