@@ -1,6 +1,6 @@
 <?php
 
-namespace App\\Http\\Controllers\\Petugas;
+namespace App\Http\Controllers\Petugas;
 
 /**
  * Petugas-specific controller entry point.
@@ -8,6 +8,6 @@ namespace App\\Http\\Controllers\\Petugas;
  * Business logic remains in the existing controller during this structural
  * refactor so current workflow behavior is preserved.
  */
-class PelaksanaanPekerjaanController extends \\App\\Http\\Controllers\\PelaksanaanPekerjaanController
+class PelaksanaanPekerjaanController extends \App\Http\Controllers\PelaksanaanPekerjaanController
 {
 }

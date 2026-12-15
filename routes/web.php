@@ -81,8 +81,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/petugas/dashboard', [
         AuthController::class,
         'petugasDashboard'
-    ])->middleware('role:petugas',
-    'can:perform-service')
+    ])->middleware(['role:petugas', 'can:perform-service'])
         ->name('petugas.dashboard');
 
     Route::get('/user/setting', [
@@ -194,6 +193,7 @@ Route::middleware([
 // Master User
 Route::middleware([
     'auth',
+    'role:admin',
     'can:manage-master-data',
 ])->group(function () {
 
@@ -291,6 +291,7 @@ Route::middleware([
 // T4 - Pelaksanaan Pekerjaan Petugas
 Route::middleware([
     'auth',
+    'role:petugas',
     'can:perform-service',
 ])->prefix('petugas/pekerjaan')
     ->name('petugas.pekerjaan.')
