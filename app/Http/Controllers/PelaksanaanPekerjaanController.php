@@ -347,7 +347,7 @@ class PelaksanaanPekerjaanController extends Controller
                     }
 
                     DB::table('pekerjaan')
-                        ->where('id', $pekerjaan->id)
+                        ->where('id_pekerjaan', $pekerjaan->id)
                         ->update([
                             'status_pekerjaan' => Rules::SELESAI,
                             'waktu_selesai' => now(),
@@ -356,7 +356,7 @@ class PelaksanaanPekerjaanController extends Controller
                         ]);
 
                     DB::table('penugasan')
-                        ->where('id', $tugas->id)
+                        ->where('id_penugasan', $tugas->id)
                         ->update([
                             'status_penugasan' => Rules::SELESAI,
                             'updated_at' => now(),

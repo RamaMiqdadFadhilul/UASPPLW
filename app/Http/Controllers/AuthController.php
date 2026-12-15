@@ -230,7 +230,7 @@ class AuthController extends Controller
             $petugasId = DB::table('petugas')
                 ->where('user_id', $user->id)
                 ->where('is_active', true)
-                ->value('id');
+                ->value('id_petugas');
 
             if ($petugasId) {
 

@@ -250,14 +250,14 @@ class UserSettingController extends Controller
 
         DB::transaction(function () use ($user, $alamat) {
             $deleted = DB::table('alamat_pelanggan')
-                ->where('id', $alamat)
+                ->where('id_alamat_pelanggan', $alamat)
                 ->where('user_id', $user->id)
                 ->first();
 
             abort_unless($deleted !== null, 404);
 
             DB::table('alamat_pelanggan')
-                ->where('id', $alamat)
+                ->where('id_alamat_pelanggan', $alamat)
                 ->where('user_id', $user->id)
                 ->delete();
 
