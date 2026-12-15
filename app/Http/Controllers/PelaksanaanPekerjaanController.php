@@ -198,7 +198,7 @@ class PelaksanaanPekerjaanController extends Controller
                     ]);
 
                 DB::table('penugasan')
-                    ->where('id', $tugas->id)
+                    ->where('id_penugasan', $tugas->id)
                     ->update([
                         'status_penugasan' => Rules::DALAM_PENGERJAAN,
                         'updated_at' => now(),
@@ -335,7 +335,7 @@ class PelaksanaanPekerjaanController extends Controller
                     if (!$finish) {
 
                         DB::table('pekerjaan')
-                            ->where('id', $pekerjaan->id)
+                            ->where('id_pekerjaan', $pekerjaan->id)
                             ->update([
                                 'status_pekerjaan' =>
                                     Rules::DALAM_PENGERJAAN,
@@ -502,7 +502,7 @@ class PelaksanaanPekerjaanController extends Controller
             abort_if(!$pesanan, 404);
 
             $tugas = DB::table('penugasan')
-                ->where('id', $id)
+                ->where('id_penugasan', $id)
                 ->where('petugas_id', $initial->petugas_id)
                 ->where('pemesanan_id', $pesanan->id)
                 ->lockForUpdate()

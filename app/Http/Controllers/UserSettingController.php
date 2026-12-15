@@ -41,7 +41,7 @@ class UserSettingController extends Controller
 
                 if (Schema::hasTable('jenis_properti') && Schema::hasColumn('alamat_pelanggan', 'jenis_properti_id')) {
                     $alamatQuery
-                        ->leftJoin('jenis_properti as jp', 'jp.id', '=', 'ap.jenis_properti_id')
+                        ->leftJoin('jenis_properti as jp', 'jp.id_jenis_properti', '=', 'ap.jenis_properti_id')
                         ->select(
                             'ap.*',
                             DB::raw('COALESCE(jp.nama_jenis, ap.label_alamat) as label_tampil')
@@ -56,7 +56,7 @@ class UserSettingController extends Controller
                 $alamatList = $alamatQuery
                     ->where('ap.user_id', $user->id)
                     ->orderByDesc('ap.is_default')
-                    ->orderByDesc('ap.id')
+                    ->orderByDesc('ap.id_alamat_pelanggan')
                     ->get();
             }
         }
@@ -149,7 +149,7 @@ class UserSettingController extends Controller
         ];
 
         if ($hasJenisProperti) {
-            $rules['jenis_properti_id'] = ['required', 'integer', 'exists:jenis_properti,id_jenis_properti'];
+            $rules['jenis_properti_id'] = ['required', 'integer', 'exists:jenis_properti,id_jenis_properti_jenis_properti'];
             $rules['label_alamat'] = ['nullable', 'string', 'max:50'];
         } else {
             $rules['label_alamat'] = ['required', 'string', 'max:50'];
@@ -230,7 +230,7 @@ class UserSettingController extends Controller
                 ->update(['is_default' => false]);
 
             DB::table('alamat_pelanggan')
-                ->where('id', $alamat)
+                ->where('id_alamat_pelanggan', $alamat)
                 ->where('user_id', $user->id)
                 ->update([
                     'is_default' => true,

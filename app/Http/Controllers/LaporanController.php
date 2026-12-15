@@ -94,7 +94,7 @@ class LaporanController extends Controller
             )
             ->join(
                 'users as u',
-                'u.id',
+                'u.id_user',
                 '=',
                 'p.pelanggan_id'
             )
@@ -159,7 +159,7 @@ class LaporanController extends Controller
                 'p.status_pemesanan',
             ])
             ->orderByDesc('b.waktu_verifikasi')
-            ->orderByDesc('b.id')
+            ->orderByDesc('b.id_pembayaran')
             ->paginate(15)
             ->withQueryString();
 
@@ -292,7 +292,7 @@ class LaporanController extends Controller
                 'k.nama_kategori',
             ])
             ->selectRaw(
-                'COUNT(DISTINCT p.id) as frekuensi'
+                'COUNT(DISTINCT p.id_pemesanan) as frekuensi'
             )
             ->selectRaw(
                 'SUM(d.kuantitas) as total_kuantitas'
@@ -457,7 +457,7 @@ class LaporanController extends Controller
                 'pt.keahlian',
             ])
             ->selectRaw(
-                'COUNT(t.id) as total_penugasan'
+                'COUNT(t.id_penugasan) as total_penugasan'
             )
             ->selectRaw(
                 'SUM(CASE
@@ -551,13 +551,13 @@ class LaporanController extends Controller
         $query = DB::table('pemesanan as p')
             ->join(
                 'users as u',
-                'u.id',
+                'u.id_user',
                 '=',
                 'p.pelanggan_id'
             )
             ->join(
                 'jenis_properti as jp',
-                'jp.id',
+                'jp.id_jenis_properti',
                 '=',
                 'p.jenis_properti_id'
             )
