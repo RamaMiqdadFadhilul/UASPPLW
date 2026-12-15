@@ -176,6 +176,7 @@ class AuthController extends Controller
             ->join('users as u', 'u.id_user', '=', 'p.pelanggan_id')
             ->select(
                 'p.id_pemesanan',
+                'p.id_pemesanan as id',
                 'p.nomor_pemesanan',
                 'p.status_pemesanan',
                 'p.total_tagihan',

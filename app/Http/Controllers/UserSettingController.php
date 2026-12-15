@@ -27,7 +27,7 @@ class UserSettingController extends Controller
         if (! $isPetugas) {
             if (Schema::hasTable('jenis_properti')) {
                 $query = DB::table('jenis_properti')
-                    ->select('id_jenis_properti', 'nama_jenis', 'deskripsi');
+                    ->select('id_jenis_properti', 'id_jenis_properti as id', 'nama_jenis', 'deskripsi');
 
                 if (Schema::hasColumn('jenis_properti', 'is_active')) {
                     $query->where('is_active', true);

@@ -93,6 +93,7 @@ class PemesananController extends Controller
 
         $jenisProperti = DB::table('jenis_properti')
             ->where('is_active', true)
+            ->select('*', 'id_jenis_properti as id')
             ->orderBy('nama_jenis')
             ->get();
 
