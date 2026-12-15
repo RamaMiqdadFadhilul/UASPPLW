@@ -90,7 +90,7 @@ class PemesananFeatureTest extends TestCase
         $this->pelanggan = User::factory()->create([
             'role_id' => $role->id,
             'is_active' => true,
-        ], 'id_jenis_properti');
+        ]);
 
        $this->pelangganId = $this->pelanggan->id;
 
@@ -98,7 +98,7 @@ class PemesananFeatureTest extends TestCase
             ->insertGetId([
                 'nama_jenis' => 'Rumah',
                 'is_active' => true,
-            ]);
+            ], 'id_jenis_properti');
 
         $this->areaLayananId = DB::table('area_layanan')
             ->insertGetId([
