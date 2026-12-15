@@ -3,19 +3,20 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RatingUlasanController;
-use App\Http\Controllers\KategoriLayananController;
-use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\JenisPropertiController;
-use App\Http\Controllers\LayananController;
-use App\Http\Controllers\PelaksanaanPekerjaanController;
+use App\Http\Controllers\Admin\KategoriLayananController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\JenisPropertiController;
+use App\Http\Controllers\Admin\LayananController;
+use App\Http\Controllers\Admin\VerifikasiPemesananController;
+use App\Http\Controllers\Admin\VerifikasiPembayaranController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\PenugasanController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Petugas\PelaksanaanPekerjaanController;
 use App\Http\Controllers\PemesananController;
-use App\Http\Controllers\VerifikasiPemesananController;
 use App\Http\Controllers\PembayaranController;
-use App\Http\Controllers\VerifikasiPembayaranController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
-use App\Http\Controllers\LaporanController;
 
 // Halaman Publik
 Route::get('/', function () {
@@ -68,7 +69,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [
         AuthController::class,
         'dashboard'
-    ])->name('dashboard');
+    ])->middleware('role:admin')
+        ->name('dashboard');
 
     Route::get('/pelanggan/dashboard', [
         AuthController::class,
@@ -79,7 +81,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/petugas/dashboard', [
         AuthController::class,
         'petugasDashboard'
-    ])->middleware('can:perform-service')
+    ])->middleware('role:petugas',
+    'can:perform-service')
         ->name('petugas.dashboard');
 
     Route::get('/user/setting', [
@@ -153,6 +156,7 @@ Route::post('/logout', [
 // Master Role
 Route::middleware([
     'auth',
+    'role:admin',
     'can:manage-roles'
 ])->group(function () {
 
@@ -164,6 +168,7 @@ Route::middleware([
 // Master Data
 Route::middleware([
     'auth',
+    'role:admin',
     'can:manage-master-data'
 ])->group(function () {
 
@@ -272,12 +277,12 @@ Route::middleware([
 
         Route::get(
             '/penugasan',
-            [\App\Http\Controllers\PenugasanController::class, 'index']
+            [PenugasanController::class, 'index']
         )->name('penugasan.index');
 
         Route::post(
             '/penugasan/{pemesanan}',
-            [\App\Http\Controllers\PenugasanController::class, 'store']
+            [PenugasanController::class, 'store']
         )->whereNumber('pemesanan')
             ->name('penugasan.store');
 
