@@ -272,6 +272,7 @@ Route::middleware([
 // T3 - Penugasan Petugas
 Route::middleware([
     'auth',
+    'role:admin',
     'can:manage-master-data',
 ])->prefix('admin')
     ->name('admin.')
@@ -345,6 +346,7 @@ Route::middleware([
 // T5 - Upload Pembayaran Pelanggan
 Route::middleware([
     'auth',
+    'role:pelanggan',
     'can:make-booking',
 ])->group(function () {
 
@@ -359,6 +361,7 @@ Route::middleware([
 // T5 - Verifikasi Pembayaran Admin
 Route::middleware([
     'auth',
+    'role:admin',
     'can:manage-master-data',
 ])->prefix('admin')
     ->name('admin.')
