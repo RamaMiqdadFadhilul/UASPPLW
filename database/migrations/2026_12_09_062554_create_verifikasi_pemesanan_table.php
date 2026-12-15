@@ -1,5 +1,4 @@
 <?php
-// database/migrations/2026_12_09_000001_create_verifikasi_pemesanan_table.php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -9,10 +8,15 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('verifikasi_pemesanan', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('pemesanan_id')->constrained('pemesanan')->cascadeOnDelete();
-            $table->foreignId('admin_id')->constrained('users')->restrictOnDelete();
-            $table->string('status_verifikasi', 30); // disetujui | ditolak
+            $table->id('id_verifikasi_pemesanan');
+
+            $table->unsignedBigInteger('pemesanan_id');
+            $table->foreign('pemesanan_id')->references('id_pemesanan')->on('pemesanan')->cascadeOnDelete();
+
+            $table->unsignedBigInteger('admin_id');
+            $table->foreign('admin_id')->references('id_user')->on('users')->restrictOnDelete();
+
+            $table->string('status_verifikasi', 30);
             $table->text('catatan')->nullable();
             $table->timestamp('waktu_verifikasi');
             $table->timestamps();

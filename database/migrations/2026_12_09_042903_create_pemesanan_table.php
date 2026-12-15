@@ -9,20 +9,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pemesanan', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_pemesanan');
             $table->string('nomor_pemesanan')->unique();
 
-            $table->foreignId('pelanggan_id')
-                ->constrained('users')
-                ->cascadeOnDelete();
+            $table->unsignedBigInteger('pelanggan_id');
+            $table->foreign('pelanggan_id')->references('id_user')->on('users')->cascadeOnDelete();
 
-            $table->foreignId('jenis_properti_id')
-                ->constrained('jenis_properti')
-                ->restrictOnDelete();
+            $table->unsignedBigInteger('jenis_properti_id');
+            $table->foreign('jenis_properti_id')->references('id_jenis_properti')->on('jenis_properti')->restrictOnDelete();
 
-            $table->unsignedBigInteger('area_layanan_id')
-                ->nullable();
-
+            $table->unsignedBigInteger('area_layanan_id')->nullable();
             $table->text('alamat_pengerjaan');
             $table->date('tanggal_jadwal');
             $table->string('jam_mulai', 10);

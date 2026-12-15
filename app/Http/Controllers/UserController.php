@@ -19,7 +19,7 @@ class UserController extends Controller
                 'LOWER(nama_role) = ?',
                 ['petugas']
             )
-            ->value('id');
+            ->value('id_role');
 
         abort_unless(
             $roleId,

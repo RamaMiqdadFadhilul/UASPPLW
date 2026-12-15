@@ -26,7 +26,7 @@ class PelaksanaanPekerjaanController extends Controller
         $query = DB::table('penugasan as t')
             ->join(
                 'pemesanan as p',
-                'p.id',
+                'p.id_pemesanan',
                 '=',
                 't.pemesanan_id'
             )
@@ -34,7 +34,7 @@ class PelaksanaanPekerjaanController extends Controller
                 'pekerjaan as j',
                 'j.penugasan_id',
                 '=',
-                't.id'
+                't.id_penugasan'
             )
             ->where('t.petugas_id', $petugasId)
             ->select(
@@ -51,7 +51,7 @@ class PelaksanaanPekerjaanController extends Controller
             $query->whereIn('t.status_penugasan', [
                 'Menunggu Konfirmasi',
                 'Diterima',
-            ])->orderByDesc('t.id');
+            ])->orderByDesc('t.id_penugasan');
         } elseif ($filter === 'jadwal') {
             $query->whereNotIn('t.status_penugasan', [
                 'Ditolak',
@@ -64,15 +64,15 @@ class PelaksanaanPekerjaanController extends Controller
             $query->whereIn('t.status_penugasan', [
                 'Diterima',
                 'Dalam Pengerjaan',
-            ])->orderByDesc('t.id');
+            ])->orderByDesc('t.id_penugasan');
         } elseif ($filter === 'riwayat') {
             $query->whereIn('t.status_penugasan', [
                 'Selesai',
                 'Ditolak',
                 'Dibatalkan',
-            ])->orderByDesc('t.id');
+            ])->orderByDesc('t.id_penugasan');
         } else {
-            $query->orderByDesc('t.id');
+            $query->orderByDesc('t.id_penugasan');
         }
 
         $penugasan = $query->paginate(10)->withQueryString();
@@ -89,7 +89,7 @@ class PelaksanaanPekerjaanController extends Controller
         $tugas = $this->ownedAssignment($request, $penugasan);
 
         $pemesanan = DB::table('pemesanan')
-            ->where('id', $tugas->pemesanan_id)
+            ->where('id_pemesanan', $tugas->pemesanan_id)
             ->first();
 
         $pekerjaan = DB::table('pekerjaan')
@@ -153,7 +153,7 @@ class PelaksanaanPekerjaanController extends Controller
                 );
 
                 DB::table('penugasan')
-                    ->where('id', $tugas->id)
+                    ->where('id_penugasan', $tugas->id)
                     ->update([
                         'status_penugasan' => $data['status'],
                         'alasan_penolakan' =>
@@ -191,7 +191,7 @@ class PelaksanaanPekerjaanController extends Controller
                 );
 
                 DB::table('pekerjaan')
-                    ->where('id', $pekerjaan->id)
+                    ->where('id_pekerjaan', $pekerjaan->id)
                     ->update([
                         'status_pekerjaan' => Rules::MENUJU_LOKASI,
                         'updated_at' => now(),
@@ -442,7 +442,7 @@ class PelaksanaanPekerjaanController extends Controller
         $petugasId = DB::table('petugas')
             ->where('user_id', $request->user()->id)
             ->where('is_active', true)
-            ->value('id');
+            ->value('id_petugas');
 
         abort_unless(
             $petugasId,
@@ -459,7 +459,7 @@ class PelaksanaanPekerjaanController extends Controller
         int $id
     ): object {
         $tugas = DB::table('penugasan')
-            ->where('id', $id)
+            ->where('id_penugasan', $id)
             ->where('petugas_id', $this->getPetugasId($request))
             ->first();
 
@@ -474,7 +474,7 @@ class PelaksanaanPekerjaanController extends Controller
         return DB::table('pembayaran as b')
             ->join(
                 'pemesanan as p',
-                'p.id',
+                'p.id_pemesanan',
                 '=',
                 'b.pemesanan_id'
             )
@@ -495,7 +495,7 @@ class PelaksanaanPekerjaanController extends Controller
             $initial = $this->ownedAssignment($request, $id);
 
             $pesanan = DB::table('pemesanan')
-                ->where('id', $initial->pemesanan_id)
+                ->where('id_pemesanan', $initial->pemesanan_id)
                 ->lockForUpdate()
                 ->first();
 
@@ -533,7 +533,7 @@ class PelaksanaanPekerjaanController extends Controller
         }
 
         DB::table('pemesanan')
-            ->where('id', $pesanan->id)
+            ->where('id_pemesanan', $pesanan->id)
             ->update([
                 'status_pemesanan' => $statusBaru,
                 'updated_at' => now(),

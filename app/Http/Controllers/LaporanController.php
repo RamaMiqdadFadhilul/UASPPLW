@@ -88,7 +88,7 @@ class LaporanController extends Controller
         $query = DB::table('pembayaran as b')
             ->join(
                 'pemesanan as p',
-                'p.id',
+                'p.id_pemesanan',
                 '=',
                 'b.pemesanan_id'
             )
@@ -137,12 +137,12 @@ class LaporanController extends Controller
             ->sum('b.nominal');
 
         $jumlahPembayaran = (clone $query)
-            ->count('b.id');
+            ->count('b.id_pembayaran');
 
         $pesananSelesai = (clone $query)
             ->where('p.status_pemesanan', 'Selesai')
             ->distinct()
-            ->count('p.id');
+            ->count('p.id_pemesanan');
 
         $rataRata = $jumlahPembayaran > 0
             ? $totalPendapatan / $jumlahPembayaran
@@ -220,7 +220,7 @@ class LaporanController extends Controller
         $query = DB::table('detail_pemesanan as d')
             ->join(
                 'pemesanan as p',
-                'p.id',
+                'p.id_pemesanan',
                 '=',
                 'd.pemesanan_id'
             )
@@ -271,7 +271,7 @@ class LaporanController extends Controller
             ->count('l.id_layanan');
 
         $frekuensiQuery = (clone $query)
-            ->select('p.id', 'l.id_layanan')
+            ->select('p.id_pemesanan', 'l.id_layanan')
             ->distinct();
 
         $frekuensi = DB::query()
@@ -393,13 +393,13 @@ class LaporanController extends Controller
                 'penugasan as t',
                 't.petugas_id',
                 '=',
-                'pt.id'
+                'pt.id_petugas'
             )
             ->leftJoin(
                 'pekerjaan as j',
                 'j.penugasan_id',
                 '=',
-                't.id'
+                't.id_penugasan'
             )
             ->where('t.waktu_penugasan', '>=', $awal)
             ->where('t.waktu_penugasan', '<', $akhir);
@@ -429,7 +429,7 @@ class LaporanController extends Controller
 
         $jumlahPetugas = (clone $query)
             ->distinct()
-            ->count('pt.id');
+            ->count('pt.id_petugas');
 
         $totalDiterima = (clone $query)
             ->whereIn('t.status_penugasan', [
@@ -452,7 +452,7 @@ class LaporanController extends Controller
 
         $rows = (clone $query)
             ->select([
-                'pt.id',
+                'pt.id_petugas',
                 'pt.nama_lengkap',
                 'pt.keahlian',
             ])
@@ -488,13 +488,13 @@ class LaporanController extends Controller
                 ]
             )
             ->groupBy(
-                'pt.id',
+                'pt.id_petugas',
                 'pt.nama_lengkap',
                 'pt.keahlian'
             )
             ->orderByDesc('total_selesai')
             ->orderByDesc('total_diterima')
-            ->orderBy('pt.id')
+            ->orderBy('pt.id_petugas')
             ->paginate(15)
             ->withQueryString();
 
@@ -633,7 +633,7 @@ class LaporanController extends Controller
             ->count();
 
         $dataQuery = (clone $query)->select([
-            'p.id',
+            'p.id_pemesanan',
             'p.nomor_pemesanan',
             'p.created_at as tanggal_pemesanan',
             'u.name as pelanggan',
@@ -657,7 +657,7 @@ class LaporanController extends Controller
 
         $rows = $dataQuery
             ->orderByDesc('p.created_at')
-            ->orderByDesc('p.id')
+            ->orderByDesc('p.id_pemesanan')
             ->paginate(15)
             ->withQueryString();
 

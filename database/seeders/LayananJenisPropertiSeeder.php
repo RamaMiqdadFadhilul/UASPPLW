@@ -26,7 +26,7 @@ class LayananJenisPropertiSeeder extends Seeder
             }
 
             $jenisIds = JenisProperti::whereIn('nama_jenis', $namaJenisList)
-                ->pluck('id')
+                ->pluck('id_jenis_properti')
                 ->all();
 
             Layanan::where('id_kategori', $kategori->id_kategori)

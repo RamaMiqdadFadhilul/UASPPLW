@@ -1,13 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
 /**
- * Role-specific controller entry point.
- *
- * Business logic remains in the existing controller during this structural
- * refactor so current behavior and validation are preserved.
+ * Admin-specific controller.
+ * The inherited implementation keeps existing validation and workflows intact.
  */
-class KategoriLayananController extends \App\Http\Controllers\${name}Controller
+class KategoriLayananController extends \\App\\Http\\Controllers\\KategoriLayananController
 {
 }

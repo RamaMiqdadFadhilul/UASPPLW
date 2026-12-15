@@ -12,7 +12,7 @@ class PenugasanController extends Controller
     public function index()
     {
         $pemesanan = DB::table('pemesanan as p')
-            ->join('users as u', 'u.id', '=', 'p.pelanggan_id')
+            ->join('users as u', 'u.id_user', '=', 'p.pelanggan_id')
             ->whereIn('p.status_pemesanan', [
                 'Siap Dikerjakan',
                 'Dalam Pengerjaan',
@@ -20,7 +20,7 @@ class PenugasanController extends Controller
             ->whereExists(function ($q) {
                 $q->selectRaw('1')
                     ->from('pembayaran as b')
-                    ->whereColumn('b.pemesanan_id', 'p.id')
+                    ->whereColumn('b.pemesanan_id', 'p.id_pemesanan')
                     ->whereColumn('b.nominal', 'p.total_tagihan')
                     ->where('b.status_pembayaran', 'Lunas');
             })
@@ -29,8 +29,8 @@ class PenugasanController extends Controller
             ->paginate(10);
 
         $petugas = DB::table('petugas as pt')
-            ->join('users as u', 'u.id', '=', 'pt.user_id')
-            ->join('roles as r', 'r.id', '=', 'u.role_id')
+            ->join('users as u', 'u.id_user', '=', 'pt.user_id')
+            ->join('roles as r', 'r.id_role', '=', 'u.role_id')
             ->where('pt.is_active', true)
             ->where('u.is_active', true)
             ->whereRaw('LOWER(r.nama_role) = ?', ['petugas'])
@@ -39,10 +39,10 @@ class PenugasanController extends Controller
             ->get();
 
         $penugasan = DB::table('penugasan as t')
-            ->join('petugas as pt', 'pt.id', '=', 't.petugas_id')
+            ->join('petugas as pt', 'pt.id_petugas', '=', 't.petugas_id')
             ->whereIn(
                 't.pemesanan_id',
-                $pemesanan->pluck('id')
+                $pemesanan->pluck('id_pemesanan')
             )
             ->select(
                 't.*',
@@ -73,7 +73,7 @@ class PenugasanController extends Controller
             $data
         ) {
             $pesanan = DB::table('pemesanan')
-                ->where('id', $pemesanan)
+                ->where('id_pemesanan', $pemesanan)
                 ->lockForUpdate()
                 ->first();
 
@@ -115,7 +115,7 @@ class PenugasanController extends Controller
             foreach ($ids as $petugasId) {
 
                 $profil = DB::table('petugas')
-                    ->where('id', $petugasId)
+                    ->where('id_petugas', $petugasId)
                     ->where('is_active', true)
                     ->lockForUpdate()
                     ->first();
@@ -127,8 +127,8 @@ class PenugasanController extends Controller
                 }
 
                 $akunAktif = DB::table('users as u')
-                    ->join('roles as r', 'r.id', '=', 'u.role_id')
-                    ->where('u.id', $profil->user_id)
+                    ->join('roles as r', 'r.id_role', '=', 'u.role_id')
+                    ->where('u.id_user', $profil->user_id)
                     ->where('u.is_active', true)
                     ->whereRaw('LOWER(r.nama_role) = ?', ['petugas'])
                     ->exists();
@@ -155,7 +155,7 @@ class PenugasanController extends Controller
                 $jadwalLain = DB::table('penugasan as t')
                     ->join(
                         'pemesanan as p',
-                        'p.id',
+                        'p.id_pemesanan',
                         '=',
                         't.pemesanan_id'
                     )

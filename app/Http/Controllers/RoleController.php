@@ -25,7 +25,7 @@ class RoleController extends Controller
                     ->orWhereLike('deskripsi', "%{$search}%");
             });
         })
-        ->orderBy('id')
+        ->orderBy('id_role')
         ->paginate(10)
         ->withQueryString();
 

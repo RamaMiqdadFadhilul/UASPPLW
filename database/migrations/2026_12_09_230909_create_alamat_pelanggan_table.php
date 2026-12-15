@@ -9,9 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('alamat_pelanggan', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('label_alamat', 50); // Contoh: Rumah, Kos, Apartemen, Kantor
+            $table->id('id_alamat_pelanggan');
+
+            $table->unsignedBigInteger('user_id');
+            $table->foreign('user_id')->references('id_user')->on('users')->cascadeOnDelete();
+
+            $table->string('label_alamat', 50);
             $table->string('nama_penerima', 120)->nullable();
             $table->string('no_hp', 20)->nullable();
             $table->text('alamat_lengkap');

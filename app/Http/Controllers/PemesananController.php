@@ -173,7 +173,7 @@ class PemesananController extends Controller
             $alamatDipilih = null;
             if (!empty($validated['alamat_pelanggan_id']) && Schema::hasTable('alamat_pelanggan')) {
                 $alamatDipilih = DB::table('alamat_pelanggan')
-                    ->where('id', $validated['alamat_pelanggan_id'])
+                    ->where('id_alamat_pelanggan', $validated['alamat_pelanggan_id'])
                     ->where('user_id', $pelangganId)
                     ->first();
 
@@ -191,13 +191,13 @@ class PemesananController extends Controller
             if (!$jenisPropertiId) {
                 $jenisPropertiId = DB::table('jenis_properti')
                     ->where('is_active', true)
-                    ->orderBy('id')
-                    ->value('id');
+                    ->orderBy('id_jenis_properti')
+                    ->value('id_jenis_properti');
             }
 
             $jenisProperti = $jenisPropertiId
                 ? DB::table('jenis_properti')
-                    ->where('id', $jenisPropertiId)
+                    ->where('id_jenis_properti', $jenisPropertiId)
                     ->where('is_active', true)
                     ->first()
                 : null;
@@ -229,7 +229,7 @@ class PemesananController extends Controller
                     ->where('layanan_id', $layanan->id_layanan)
                     ->where(
                         'jenis_properti_id',
-                        $jenisProperti->id
+                        $jenisProperti->id_jenis_properti
                     )
                     ->exists();
 
@@ -309,7 +309,7 @@ class PemesananController extends Controller
             ];
 
             if ($alamatDipilih && Schema::hasColumn('pemesanan', 'alamat_pelanggan_id')) {
-                $payloadPemesanan['alamat_pelanggan_id'] = $alamatDipilih->id;
+                $payloadPemesanan['alamat_pelanggan_id'] = $alamatDipilih->id_alamat_pelanggan;
             }
 
             $pemesanan = Pemesanan::create($payloadPemesanan);
@@ -362,7 +362,7 @@ class PemesananController extends Controller
                 'detail_pemesanan.*',
                 'layanan.nama_layanan'
             )
-            ->orderBy('detail_pemesanan.id')
+            ->orderBy('detail_pemesanan.id_detail_pemesanan')
             ->get();
 
         $dokumentasi = DB::table('dokumentasi_pekerjaan as d')

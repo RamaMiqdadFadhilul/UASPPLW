@@ -13,7 +13,7 @@ class JenisPropertiController extends Controller
             ->when($request->q, function ($query, $cari) {
                 $query->where('nama_jenis', 'ilike', "%{$cari}%");
             })
-            ->orderBy('id')
+            ->orderBy('id_jenis_properti')
             ->paginate(10)
             ->withQueryString();
 

@@ -9,26 +9,20 @@ class Layanan extends Model
 {
     use HasFactory;
 
-    const SATUAN_HARGA = ['per jam', 'per unit', 'per ruangan', 'per paket'];
+    public const SATUAN_HARGA = ['per jam', 'per unit', 'per ruangan', 'per paket'];
 
     protected $table = 'layanan';
     protected $primaryKey = 'id_layanan';
 
     protected $fillable = [
-        'id_kategori',
-        'nama_layanan',
-        'deskripsi',
-        'harga_satuan',
-        'satuan_harga',
-        'estimasi_durasi',
-        'gambar',
-        'is_active',
+        'id_kategori', 'nama_layanan', 'deskripsi', 'harga_satuan',
+        'satuan_harga', 'estimasi_durasi', 'gambar', 'is_active',
     ];
 
     protected $casts = [
-        'harga_satuan'    => 'decimal:2',
+        'harga_satuan' => 'decimal:2',
         'estimasi_durasi' => 'integer',
-        'is_active'       => 'boolean',
+        'is_active' => 'boolean',
     ];
 
     public function kategori()
@@ -44,7 +38,7 @@ class Layanan extends Model
             'layanan_id',
             'jenis_properti_id',
             'id_layanan',
-            'id'
+            'id_jenis_properti'
         )->withTimestamps();
     }
 }
