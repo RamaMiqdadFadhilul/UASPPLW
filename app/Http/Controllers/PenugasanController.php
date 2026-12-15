@@ -24,7 +24,7 @@ class PenugasanController extends Controller
                     ->whereColumn('b.nominal', 'p.total_tagihan')
                     ->where('b.status_pembayaran', 'Lunas');
             })
-            ->select('p.*', 'u.name as pelanggan')
+            ->select('p.*', 'p.id_pemesanan as id', 'u.name as pelanggan')
             ->orderBy('p.tanggal_jadwal')
             ->paginate(10);
 
@@ -34,7 +34,7 @@ class PenugasanController extends Controller
             ->where('pt.is_active', true)
             ->where('u.is_active', true)
             ->whereRaw('LOWER(r.nama_role) = ?', ['petugas'])
-            ->select('pt.*')
+            ->select('pt.*', 'pt.id_petugas as id')
             ->orderBy('pt.nama_lengkap')
             ->get();
 
@@ -46,6 +46,7 @@ class PenugasanController extends Controller
             )
             ->select(
                 't.*',
+                't.id_penugasan as id',
                 'pt.nama_lengkap'
             )
             ->get()

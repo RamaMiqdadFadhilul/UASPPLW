@@ -104,11 +104,13 @@ class PemesananController extends Controller
                 $query->leftJoin('jenis_properti as jp', 'jp.id_jenis_properti', '=', 'ap.jenis_properti_id')
                     ->select(
                         'ap.*',
+                        'ap.id_alamat_pelanggan as id',
                         DB::raw('COALESCE(jp.nama_jenis, ap.label_alamat) as label_tampil')
                     );
             } else {
                 $query->select(
                     'ap.*',
+                    'ap.id_alamat_pelanggan as id',
                     DB::raw('ap.label_alamat as label_tampil')
                 );
             }
@@ -360,6 +362,7 @@ class PemesananController extends Controller
             )
             ->select(
                 'detail_pemesanan.*',
+                'detail_pemesanan.id_detail_pemesanan as id',
                 'layanan.nama_layanan'
             )
             ->orderBy('detail_pemesanan.id_detail_pemesanan')
@@ -369,7 +372,7 @@ class PemesananController extends Controller
             ->join('pekerjaan as j', 'j.id_pekerjaan', '=', 'd.pekerjaan_id')
             ->join('penugasan as t', 't.id_penugasan', '=', 'j.penugasan_id')
             ->where('t.pemesanan_id', $pemesanan->id)
-            ->select('d.id_dokumentasi_pekerjaan', 'd.jenis_foto', 'd.keterangan', 'd.created_at')
+            ->select('d.id_dokumentasi_pekerjaan as id', 'd.jenis_foto', 'd.keterangan', 'd.created_at')
             ->orderBy('d.created_at')
             ->get();
 

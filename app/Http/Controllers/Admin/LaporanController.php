@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
 /**
  * Admin-specific controller.
  * The inherited implementation keeps existing validation and workflows intact.
  */
-class LaporanController extends \\App\\Http\\Controllers\\LaporanController
+class LaporanController extends \App\Http\Controllers\LaporanController
 {
 }

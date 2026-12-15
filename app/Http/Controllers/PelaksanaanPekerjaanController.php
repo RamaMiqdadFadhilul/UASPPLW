@@ -39,6 +39,7 @@ class PelaksanaanPekerjaanController extends Controller
             ->where('t.petugas_id', $petugasId)
             ->select(
                 't.*',
+                't.id_penugasan as id',
                 'p.nomor_pemesanan',
                 'p.tanggal_jadwal',
                 'p.jam_mulai',

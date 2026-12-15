@@ -44,11 +44,13 @@ class UserSettingController extends Controller
                         ->leftJoin('jenis_properti as jp', 'jp.id_jenis_properti', '=', 'ap.jenis_properti_id')
                         ->select(
                             'ap.*',
+                            'ap.id_alamat_pelanggan as id',
                             DB::raw('COALESCE(jp.nama_jenis, ap.label_alamat) as label_tampil')
                         );
                 } else {
                     $alamatQuery->select(
                         'ap.*',
+                        'ap.id_alamat_pelanggan as id',
                         DB::raw('ap.label_alamat as label_tampil')
                     );
                 }
