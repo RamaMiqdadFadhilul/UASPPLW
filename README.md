@@ -237,7 +237,7 @@ Gunakan database khusus testing dan pastikan konfigurasi tidak mengarah ke datab
 ## Anggota Kelompok
 
 | Nama | NIM | Peran | Master / Transaksi | Bagian yang Dikerjakan |
-|---|---|---|---|---|
+| :--- | :---: | :---: | :---: | :--- |
 | Nurzavi Ananda Putra | 434251131 | Anggota 1 | M4, M5, T3, T4 | Layouting Dashboard Admin |
 | Rakhmat Faiz Fathoha Ramsya | 434251134 | Anggota 2 | M1, T1, T5 | Laporan, Login |
 | Rama Miqdad Fadhilul Umam | 434251135 | Anggota 3 | M2, T2 | Repository Github, Review Pull Request, Docker Deploy, Layouting Guest, User & Petugas, Readme, Review dan Revisi Pengerjaan |
