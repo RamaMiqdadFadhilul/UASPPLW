@@ -5,13 +5,14 @@ namespace Database\Seeders;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        if (!app()->environment(['local', 'testing'])) {
+        if (! app()->environment(['local', 'testing'])) {
             return;
         }
 
@@ -34,21 +35,33 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($akun as $data) {
-            $role = Role::where(
-                'nama_role', $data['role']
-            )->firstOrFail();
+            $role = Role::query()
+                ->where('nama_role', $data['role'])
+                ->firstOrFail();
 
             $user = User::firstOrNew([
                 'email' => $data['email'],
             ]);
 
-            if (!$user->exists) {
+            if (! $user->exists) {
                 $user->forceFill([
                     'name' => $data['name'],
                     'password' => Hash::make('CleanCare123!'),
-                    'role_id' => $role->id,
+                    'role_id' => $role->id_role,
                     'is_active' => true,
                 ])->save();
+            }
+
+            if ($data['role'] === 'petugas') {
+                DB::table('petugas')->updateOrInsert(
+                    ['user_id' => $user->getKey()],
+                    [
+                        'nama_lengkap' => $user->name,
+                        'is_active' => (bool) $user->is_active,
+                        'created_at' => $user->created_at ?? now(),
+                        'updated_at' => now(),
+                    ]
+                );
             }
         }
     }
