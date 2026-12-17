@@ -26,6 +26,38 @@ Proyek ini dikembangkan sebagai **Proyek Ujian Akhir Semester (UAS)** menggunaka
 | Admin | Mengelola master data dan pengguna, memverifikasi pemesanan dan pembayaran, menugaskan petugas, serta mengakses laporan. |
 | Petugas | Melihat penugasan, merespons pekerjaan, memperbarui progres pelaksanaan, dan mengunggah dokumentasi pekerjaan. |
 
+## Matriks Hak Akses (RBAC)
+
+Matriks berikut mengikuti format Lampiran A pada dokumen tugas UAS. Kode hak akses:
+
+- **C** — Create (tambah)
+- **R** — Read (lihat)
+- **U** — Update (ubah)
+- **D** — Delete (hapus)
+- **–** — Tidak memiliki akses
+
+Keterangan **(miliknya)** berarti Pelanggan hanya dapat mengakses data pemesanannya sendiri, sedangkan Petugas hanya dapat mengakses penugasan dan pekerjaan yang diberikan kepadanya. Hak akses diterapkan di sisi server melalui middleware `auth`, `role`, dan permission `can`; bukan hanya dengan menyembunyikan menu pada tampilan.
+
+| Fitur / Modul | Guest | Pelanggan | Petugas | Admin |
+|---|:---:|:---:|:---:|:---:|
+| **M1 – Role dan hak akses** | – | – | – | CRUD |
+| **M2 – Pengguna / akun** | – | – | – | CRUD |
+| **M3 – Jenis properti** | – | R | R (konteks tugas) | CRUD |
+| **M4 – Kategori layanan** | R | R | R (konteks tugas) | CRUD |
+| **M5 – Layanan** | R | R | R (konteks tugas) | CRUD |
+| **T1 – Pemesanan** | – | CR (miliknya), R | R (penugasan terkait) | R |
+| **T2 – Verifikasi pemesanan** | – | R (miliknya) | – | CR |
+| **T3 – Penugasan petugas** | – | R (miliknya) | R (miliknya) | CR |
+| **T4 – Pelaksanaan pekerjaan** | – | R (miliknya) | R/U (miliknya) | R |
+| **T5 – Pembayaran** | – | CR (miliknya), R | – | CRU |
+| **T6 – Rating dan ulasan** | – | CR (miliknya) | – | – |
+| **R1 – Laporan pendapatan** | – | – | – | R |
+| **R2 – Laporan layanan terpopuler** | – | – | – | R |
+| **R3 – Laporan produktivitas petugas** | – | – | – | R |
+| **R4 – Rekapitulasi pemesanan** | – | – | – | R |
+
+**Catatan implementasi:** Guest hanya dapat membaca katalog publik. Pelanggan dapat membuat pemesanan dan pembayaran serta membaca status miliknya. Petugas dapat membaca penugasan miliknya dan memperbarui tahapan pelaksanaan. Admin mengelola data master, memproses verifikasi, membuat penugasan, dan membaca laporan. Operasi yang tidak disediakan oleh route/controller tidak dianggap sebagai hak akses meskipun suatu role dapat membaca data terkait.
+
 ## Modul Sistem
 
 ### Master Data
