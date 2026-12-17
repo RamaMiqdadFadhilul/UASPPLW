@@ -60,7 +60,7 @@ class PemesananController extends Controller
         $pemesanan = $query
             ->with('detailPemesanan.layanan')
             ->latest('created_at')
-            ->orderByDesc('id')
+            ->orderByDesc('id_pemesanan')
             ->paginate(8)
             ->withQueryString();
 
@@ -93,6 +93,7 @@ class PemesananController extends Controller
 
         $jenisProperti = DB::table('jenis_properti')
             ->where('is_active', true)
+            ->select('*', 'id_jenis_properti as id')
             ->orderBy('nama_jenis')
             ->get();
 
@@ -101,14 +102,16 @@ class PemesananController extends Controller
             $query = DB::table('alamat_pelanggan as ap');
 
             if (Schema::hasTable('jenis_properti') && Schema::hasColumn('alamat_pelanggan', 'jenis_properti_id')) {
-                $query->leftJoin('jenis_properti as jp', 'jp.id', '=', 'ap.jenis_properti_id')
+                $query->leftJoin('jenis_properti as jp', 'jp.id_jenis_properti', '=', 'ap.jenis_properti_id')
                     ->select(
                         'ap.*',
+                        'ap.id_alamat_pelanggan as id',
                         DB::raw('COALESCE(jp.nama_jenis, ap.label_alamat) as label_tampil')
                     );
             } else {
                 $query->select(
                     'ap.*',
+                    'ap.id_alamat_pelanggan as id',
                     DB::raw('ap.label_alamat as label_tampil')
                 );
             }
@@ -116,7 +119,7 @@ class PemesananController extends Controller
             $alamatList = $query
                 ->where('ap.user_id', $pelangganId)
                 ->orderByDesc('ap.is_default')
-                ->orderByDesc('ap.id')
+                ->orderByDesc('ap.id_alamat_pelanggan')
                 ->get();
         }
 
@@ -173,7 +176,7 @@ class PemesananController extends Controller
             $alamatDipilih = null;
             if (!empty($validated['alamat_pelanggan_id']) && Schema::hasTable('alamat_pelanggan')) {
                 $alamatDipilih = DB::table('alamat_pelanggan')
-                    ->where('id', $validated['alamat_pelanggan_id'])
+                    ->where('id_alamat_pelanggan', $validated['alamat_pelanggan_id'])
                     ->where('user_id', $pelangganId)
                     ->first();
 
@@ -191,13 +194,13 @@ class PemesananController extends Controller
             if (!$jenisPropertiId) {
                 $jenisPropertiId = DB::table('jenis_properti')
                     ->where('is_active', true)
-                    ->orderBy('id')
-                    ->value('id');
+                    ->orderBy('id_jenis_properti')
+                    ->value('id_jenis_properti');
             }
 
             $jenisProperti = $jenisPropertiId
                 ? DB::table('jenis_properti')
-                    ->where('id', $jenisPropertiId)
+                    ->where('id_jenis_properti', $jenisPropertiId)
                     ->where('is_active', true)
                     ->first()
                 : null;
@@ -229,7 +232,7 @@ class PemesananController extends Controller
                     ->where('layanan_id', $layanan->id_layanan)
                     ->where(
                         'jenis_properti_id',
-                        $jenisProperti->id
+                        $jenisProperti->id_jenis_properti
                     )
                     ->exists();
 
@@ -298,7 +301,7 @@ class PemesananController extends Controller
             $payloadPemesanan = [
                 'nomor_pemesanan' => 'CC-' . Str::ulid(),
                 'pelanggan_id' => $pelangganId,
-                'jenis_properti_id' => $jenisProperti->id,
+                'jenis_properti_id' => $jenisProperti->id_jenis_properti,
                 'alamat_pengerjaan' => $alamatFinal,
                 'tanggal_jadwal' => $validated['tanggal_jadwal'],
                 'jam_mulai' => $validated['jam_mulai'],
@@ -309,7 +312,7 @@ class PemesananController extends Controller
             ];
 
             if ($alamatDipilih && Schema::hasColumn('pemesanan', 'alamat_pelanggan_id')) {
-                $payloadPemesanan['alamat_pelanggan_id'] = $alamatDipilih->id;
+                $payloadPemesanan['alamat_pelanggan_id'] = $alamatDipilih->id_alamat_pelanggan;
             }
 
             $pemesanan = Pemesanan::create($payloadPemesanan);
@@ -360,16 +363,17 @@ class PemesananController extends Controller
             )
             ->select(
                 'detail_pemesanan.*',
+                'detail_pemesanan.id_detail_pemesanan as id',
                 'layanan.nama_layanan'
             )
-            ->orderBy('detail_pemesanan.id')
+            ->orderBy('detail_pemesanan.id_detail_pemesanan')
             ->get();
 
         $dokumentasi = DB::table('dokumentasi_pekerjaan as d')
-            ->join('pekerjaan as j', 'j.id', '=', 'd.pekerjaan_id')
-            ->join('penugasan as t', 't.id', '=', 'j.penugasan_id')
+            ->join('pekerjaan as j', 'j.id_pekerjaan', '=', 'd.pekerjaan_id')
+            ->join('penugasan as t', 't.id_penugasan', '=', 'j.penugasan_id')
             ->where('t.pemesanan_id', $pemesanan->id)
-            ->select('d.id', 'd.jenis_foto', 'd.keterangan', 'd.created_at')
+            ->select('d.id_dokumentasi_pekerjaan as id', 'd.jenis_foto', 'd.keterangan', 'd.created_at')
             ->orderBy('d.created_at')
             ->get();
 
@@ -386,12 +390,12 @@ class PemesananController extends Controller
         $pelangganId = $this->getPelangganId($request);
 
         $dokumen = DB::table('dokumentasi_pekerjaan as d')
-            ->join('pekerjaan as j', 'j.id', '=', 'd.pekerjaan_id')
-            ->join('penugasan as t', 't.id', '=', 'j.penugasan_id')
-            ->join('pemesanan as p', 'p.id', '=', 't.pemesanan_id')
-            ->where('p.id', $pemesanan)
+            ->join('pekerjaan as j', 'j.id_pekerjaan', '=', 'd.pekerjaan_id')
+            ->join('penugasan as t', 't.id_penugasan', '=', 'j.penugasan_id')
+            ->join('pemesanan as p', 'p.id_pemesanan', '=', 't.pemesanan_id')
+            ->where('p.id_pemesanan', $pemesanan)
             ->where('p.pelanggan_id', $pelangganId)
-            ->where('d.id', $foto)
+            ->where('d.id_dokumentasi_pekerjaan', $foto)
             ->value('d.path_foto');
 
         abort_unless($dokumen, 404);

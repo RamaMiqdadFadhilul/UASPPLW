@@ -27,7 +27,7 @@ class UserSettingController extends Controller
         if (! $isPetugas) {
             if (Schema::hasTable('jenis_properti')) {
                 $query = DB::table('jenis_properti')
-                    ->select('id', 'nama_jenis', 'deskripsi');
+                    ->select('id_jenis_properti', 'id_jenis_properti as id', 'nama_jenis', 'deskripsi');
 
                 if (Schema::hasColumn('jenis_properti', 'is_active')) {
                     $query->where('is_active', true);
@@ -41,14 +41,16 @@ class UserSettingController extends Controller
 
                 if (Schema::hasTable('jenis_properti') && Schema::hasColumn('alamat_pelanggan', 'jenis_properti_id')) {
                     $alamatQuery
-                        ->leftJoin('jenis_properti as jp', 'jp.id', '=', 'ap.jenis_properti_id')
+                        ->leftJoin('jenis_properti as jp', 'jp.id_jenis_properti', '=', 'ap.jenis_properti_id')
                         ->select(
                             'ap.*',
+                            'ap.id_alamat_pelanggan as id',
                             DB::raw('COALESCE(jp.nama_jenis, ap.label_alamat) as label_tampil')
                         );
                 } else {
                     $alamatQuery->select(
                         'ap.*',
+                        'ap.id_alamat_pelanggan as id',
                         DB::raw('ap.label_alamat as label_tampil')
                     );
                 }
@@ -56,7 +58,7 @@ class UserSettingController extends Controller
                 $alamatList = $alamatQuery
                     ->where('ap.user_id', $user->id)
                     ->orderByDesc('ap.is_default')
-                    ->orderByDesc('ap.id')
+                    ->orderByDesc('ap.id_alamat_pelanggan')
                     ->get();
             }
         }
@@ -149,7 +151,7 @@ class UserSettingController extends Controller
         ];
 
         if ($hasJenisProperti) {
-            $rules['jenis_properti_id'] = ['required', 'integer', 'exists:jenis_properti,id'];
+            $rules['jenis_properti_id'] = ['required', 'integer', 'exists:jenis_properti,id_jenis_properti'];
             $rules['label_alamat'] = ['nullable', 'string', 'max:50'];
         } else {
             $rules['label_alamat'] = ['required', 'string', 'max:50'];
@@ -166,7 +168,7 @@ class UserSettingController extends Controller
         $labelAlamat = $validated['label_alamat'] ?? null;
         if ($hasJenisProperti && !empty($validated['jenis_properti_id'])) {
             $namaJenis = DB::table('jenis_properti')
-                ->where('id', $validated['jenis_properti_id'])
+                ->where('id_jenis_properti', $validated['jenis_properti_id'])
                 ->value('nama_jenis');
 
             if ($namaJenis) {
@@ -218,7 +220,7 @@ class UserSettingController extends Controller
         abort_unless($user->is_active && ! $this->isPetugas($user), 403);
 
         $target = DB::table('alamat_pelanggan')
-            ->where('id', $alamat)
+            ->where('id_alamat_pelanggan', $alamat)
             ->where('user_id', $user->id)
             ->first();
 
@@ -230,7 +232,7 @@ class UserSettingController extends Controller
                 ->update(['is_default' => false]);
 
             DB::table('alamat_pelanggan')
-                ->where('id', $alamat)
+                ->where('id_alamat_pelanggan', $alamat)
                 ->where('user_id', $user->id)
                 ->update([
                     'is_default' => true,
@@ -250,26 +252,26 @@ class UserSettingController extends Controller
 
         DB::transaction(function () use ($user, $alamat) {
             $deleted = DB::table('alamat_pelanggan')
-                ->where('id', $alamat)
+                ->where('id_alamat_pelanggan', $alamat)
                 ->where('user_id', $user->id)
                 ->first();
 
             abort_unless($deleted !== null, 404);
 
             DB::table('alamat_pelanggan')
-                ->where('id', $alamat)
+                ->where('id_alamat_pelanggan', $alamat)
                 ->where('user_id', $user->id)
                 ->delete();
 
             if ($deleted->is_default) {
                 $nextAlamat = DB::table('alamat_pelanggan')
                     ->where('user_id', $user->id)
-                    ->orderByDesc('id')
+                    ->orderByDesc('id_alamat_pelanggan')
                     ->first();
 
                 if ($nextAlamat) {
                     DB::table('alamat_pelanggan')
-                        ->where('id', $nextAlamat->id)
+                        ->where('id_alamat_pelanggan', $nextAlamat->id_alamat_pelanggan)
                         ->update(['is_default' => true]);
                 }
             }

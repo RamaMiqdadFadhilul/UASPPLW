@@ -8,40 +8,26 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('layanan_jenis_properti')) {
-            Schema::create('layanan_jenis_properti', function (Blueprint $table) {
-                $table->id();
+        Schema::create('layanan_jenis_properti', function (Blueprint $table) {
+            $table->id('id_layanan_jenis_properti');
 
-                $table->foreignId('layanan_id')
-                    ->constrained('layanan', 'id_layanan')
-                    ->restrictOnDelete();
+            $table->unsignedBigInteger('layanan_id');
+            $table->foreign('layanan_id')->references('id_layanan')->on('layanan')->restrictOnDelete();
 
-                $table->foreignId('jenis_properti_id')
-                    ->constrained('jenis_properti')
-                    ->restrictOnDelete();
+            $table->unsignedBigInteger('jenis_properti_id');
+            $table->foreign('jenis_properti_id')->references('id_jenis_properti')->on('jenis_properti')->restrictOnDelete();
 
-                $table->unique([
-                    'layanan_id',
-                    'jenis_properti_id',
-                ]);
+            $table->unique(['layanan_id', 'jenis_properti_id']);
+            $table->timestamps();
+        });
 
-                $table->timestamps();
-            });
-        }
-
-        if (!Schema::hasTable('riwayat_status_pemesanan')) {
-            $migration = require database_path(
-                'migration-drafts/03_create_riwayat_status_pemesanan_table.php'
-            );
-
-            $migration->up();
-        }
+        $migration = require database_path('migration-drafts/03_create_riwayat_status_pemesanan_table.php');
+        $migration->up();
     }
 
     public function down(): void
     {
-        throw new \RuntimeException(
-            'Migration ini mengadopsi tabel yang mungkin sudah berisi data. Rollback memerlukan peninjauan manual.'
-        );
+        Schema::dropIfExists('riwayat_status_pemesanan');
+        Schema::dropIfExists('layanan_jenis_properti');
     }
 };

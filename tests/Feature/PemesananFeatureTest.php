@@ -98,7 +98,7 @@ class PemesananFeatureTest extends TestCase
             ->insertGetId([
                 'nama_jenis' => 'Rumah',
                 'is_active' => true,
-            ]);
+            ], 'id_jenis_properti');
 
         $this->areaLayananId = DB::table('area_layanan')
             ->insertGetId([
@@ -240,7 +240,7 @@ class PemesananFeatureTest extends TestCase
         );
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $pemesanan->id,
+            'id_pemesanan' => $pemesanan->id,
             'pelanggan_id' => $this->pelangganId,
             'total_tagihan' => 550000,
             'status_pemesanan' => 'Menunggu Verifikasi',
@@ -448,7 +448,7 @@ class PemesananFeatureTest extends TestCase
         ]);
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $pemesanan->id,
+            'id_pemesanan' => $pemesanan->id,
             'total_tagihan' => 550000,
         ]);
     }
@@ -473,7 +473,7 @@ class PemesananFeatureTest extends TestCase
         $pemesanan = Pemesanan::firstOrFail();
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $pemesanan->id,
+            'id_pemesanan' => $pemesanan->id,
             'pelanggan_id' => $this->pelangganId,
             'total_tagihan' => 550000,
             'status_pemesanan' => 'Menunggu Verifikasi',

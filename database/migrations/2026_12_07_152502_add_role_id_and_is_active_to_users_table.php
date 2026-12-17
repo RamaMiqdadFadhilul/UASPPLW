@@ -9,14 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('role_id')
-                ->nullable()
-                ->constrained('roles')
+            $table->unsignedBigInteger('role_id')->nullable();
+            $table->foreign('role_id')
+                ->references('id_role')
+                ->on('roles')
                 ->restrictOnDelete();
 
-            $table->boolean('is_active')
-                ->default(true);
-
+            $table->boolean('is_active')->default(true);
             $table->index('role_id');
         });
     }
@@ -26,10 +25,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->dropForeign(['role_id']);
             $table->dropIndex(['role_id']);
-            $table->dropColumn([
-                'role_id',
-                'is_active',
-            ]);
+            $table->dropColumn(['role_id', 'is_active']);
         });
     }
 };

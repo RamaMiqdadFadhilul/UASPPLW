@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('alamat_pelanggan', function (Blueprint $table) {
-            $table->foreignId('jenis_properti_id')
-                ->nullable()
-                ->after('user_id')
-                ->constrained('jenis_properti')
+            $table->unsignedBigInteger('jenis_properti_id')->nullable();
+            $table->foreign('jenis_properti_id')
+                ->references('id_jenis_properti')
+                ->on('jenis_properti')
                 ->nullOnDelete();
         });
     }
@@ -20,7 +20,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('alamat_pelanggan', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('jenis_properti_id');
+            $table->dropForeign(['jenis_properti_id']);
+            $table->dropColumn('jenis_properti_id');
         });
     }
 };

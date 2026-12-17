@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('jenis_properti', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_jenis_properti');
             $table->string('nama_jenis', 100);
             $table->text('deskripsi')->nullable();
             $table->boolean('is_active')->default(true);

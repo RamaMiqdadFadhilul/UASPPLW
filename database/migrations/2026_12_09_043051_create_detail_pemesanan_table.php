@@ -9,24 +9,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('detail_pemesanan', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_detail_pemesanan');
 
-            $table->foreignId('pemesanan_id')
-                ->constrained('pemesanan')
-                ->cascadeOnDelete();
+            $table->unsignedBigInteger('pemesanan_id');
+            $table->foreign('pemesanan_id')->references('id_pemesanan')->on('pemesanan')->cascadeOnDelete();
 
             $table->unsignedBigInteger('layanan_id');
-            $table->foreign('layanan_id')
-                ->references('id_layanan')
-                ->on('layanan')
-                ->restrictOnDelete();
+            $table->foreign('layanan_id')->references('id_layanan')->on('layanan')->restrictOnDelete();
 
             $table->decimal('harga_satuan', 18, 2);
             $table->unsignedInteger('kuantitas');
             $table->unsignedInteger('estimasi_durasi_menit');
             $table->decimal('subtotal', 18, 2);
             $table->timestamps();
-
 
             $table->index('pemesanan_id');
             $table->index('layanan_id');

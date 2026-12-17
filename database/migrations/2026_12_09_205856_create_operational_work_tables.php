@@ -9,193 +9,80 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Tabel profil petugas
-        if (!Schema::hasTable('petugas')) {
+        Schema::create('petugas', function (Blueprint $table) {
+            $table->id('id_petugas');
 
-            Schema::create('petugas', function (Blueprint $table) {
+            $table->unsignedBigInteger('user_id')->unique();
+            $table->foreign('user_id')->references('id_user')->on('users')->restrictOnDelete();
 
-                $table->id();
+            $table->string('nama_lengkap');
+            $table->string('no_telepon')->nullable();
+            $table->text('alamat')->nullable();
+            $table->text('keahlian')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
 
-                $table->foreignId('user_id')
-                    ->unique()
-                    ->constrained('users')
-                    ->restrictOnDelete();
+        Schema::create('penugasan', function (Blueprint $table) {
+            $table->id('id_penugasan');
 
-                $table->string('nama_lengkap');
-                $table->string('no_telepon')->nullable();
-                $table->text('alamat')->nullable();
-                $table->text('keahlian')->nullable();
+            $table->unsignedBigInteger('pemesanan_id');
+            $table->foreign('pemesanan_id')->references('id_pemesanan')->on('pemesanan')->restrictOnDelete();
 
-                $table->boolean('is_active')->default(true);
+            $table->unsignedBigInteger('petugas_id');
+            $table->foreign('petugas_id')->references('id_petugas')->on('petugas')->restrictOnDelete();
 
-                $table->timestamps();
-            });
-        }
+            $table->unsignedBigInteger('admin_id');
+            $table->foreign('admin_id')->references('id_user')->on('users')->restrictOnDelete();
 
-        // T3 - Tabel penugasan
-        if (!Schema::hasTable('penugasan')) {
+            $table->string('status_penugasan')->default('Menunggu Konfirmasi');
+            $table->text('alasan_penolakan')->nullable();
+            $table->timestamp('waktu_penugasan')->nullable();
+            $table->timestamp('waktu_respons')->nullable();
+            $table->timestamps();
 
-            Schema::create('penugasan', function (Blueprint $table) {
+            $table->unique(['pemesanan_id', 'petugas_id']);
+            $table->index('status_penugasan');
+        });
 
-                $table->id();
+        Schema::create('pekerjaan', function (Blueprint $table) {
+            $table->id('id_pekerjaan');
 
-                $table->foreignId('pemesanan_id')
-                    ->constrained('pemesanan')
-                    ->restrictOnDelete();
+            $table->unsignedBigInteger('penugasan_id')->unique();
+            $table->foreign('penugasan_id')->references('id_penugasan')->on('penugasan')->restrictOnDelete();
 
-                $table->foreignId('petugas_id')
-                    ->constrained('petugas')
-                    ->restrictOnDelete();
+            $table->string('status_pekerjaan')->default('Menunggu Pengerjaan');
+            $table->timestamp('waktu_mulai')->nullable();
+            $table->timestamp('waktu_selesai')->nullable();
+            $table->text('catatan_petugas')->nullable();
+            $table->timestamps();
 
-                $table->foreignId('admin_id')
-                    ->constrained('users')
-                    ->restrictOnDelete();
+            $table->index('status_pekerjaan');
+        });
 
-                $table->string('status_penugasan')
-                    ->default('Menunggu Konfirmasi');
+        Schema::create('dokumentasi_pekerjaan', function (Blueprint $table) {
+            $table->id('id_dokumentasi_pekerjaan');
 
-                $table->text('alasan_penolakan')->nullable();
+            $table->unsignedBigInteger('pekerjaan_id');
+            $table->foreign('pekerjaan_id')->references('id_pekerjaan')->on('pekerjaan')->restrictOnDelete();
 
-                $table->timestamp('waktu_penugasan')->nullable();
-                $table->timestamp('waktu_respons')->nullable();
+            $table->enum('jenis_foto', ['sebelum', 'sesudah']);
+            $table->string('path_foto', 255);
+            $table->text('keterangan')->nullable();
+            $table->timestamps();
 
-                $table->timestamps();
+            $table->index(['pekerjaan_id', 'jenis_foto']);
+        });
 
-                $table->unique([
-                    'pemesanan_id',
-                    'petugas_id',
-                ]);
-
-                $table->index('status_penugasan');
-            });
-        }
-
-        // T4 - Tabel pelaksanaan pekerjaan
-        if (!Schema::hasTable('pekerjaan')) {
-
-            Schema::create('pekerjaan', function (Blueprint $table) {
-
-                $table->id();
-
-                $table->foreignId('penugasan_id')
-                    ->unique()
-                    ->constrained('penugasan')
-                    ->restrictOnDelete();
-
-                $table->string('status_pekerjaan')
-                    ->default('Menunggu Pengerjaan');
-
-                $table->timestamp('waktu_mulai')->nullable();
-                $table->timestamp('waktu_selesai')->nullable();
-
-                $table->text('catatan_petugas')->nullable();
-
-                $table->timestamps();
-
-                $table->index('status_pekerjaan');
-            });
-        }
-
-        // T4 - Dokumentasi pekerjaan
-        if (!Schema::hasTable('dokumentasi_pekerjaan')) {
-
-            Schema::create(
-                'dokumentasi_pekerjaan',
-                function (Blueprint $table) {
-
-                    $table->id();
-
-                    $table->foreignId('pekerjaan_id')
-                        ->constrained('pekerjaan')
-                        ->restrictOnDelete();
-
-                    $table->enum('jenis_foto', [
-                        'sebelum',
-                        'sesudah',
-                    ]);
-
-                    $table->string('path_foto', 255);
-                    $table->text('keterangan')->nullable();
-
-                    $table->timestamps();
-
-                    $table->index([
-                        'pekerjaan_id',
-                        'jenis_foto',
-                    ]);
-                }
-            );
-        }
-
-        // Validasi tabel yang sebelumnya sudah tersedia
-        $requiredColumns = [
-            'petugas' => [
-                'id',
-                'user_id',
-                'nama_lengkap',
-                'keahlian',
-                'is_active',
-                'created_at',
-                'updated_at',
-            ],
-            'penugasan' => [
-                'id',
-                'pemesanan_id',
-                'petugas_id',
-                'admin_id',
-                'status_penugasan',
-                'alasan_penolakan',
-                'waktu_penugasan',
-                'waktu_respons',
-                'created_at',
-                'updated_at',
-            ],
-            'pekerjaan' => [
-                'id',
-                'penugasan_id',
-                'status_pekerjaan',
-                'waktu_mulai',
-                'waktu_selesai',
-                'catatan_petugas',
-                'created_at',
-                'updated_at',
-            ],
-            'dokumentasi_pekerjaan' => [
-                'id',
-                'pekerjaan_id',
-                'jenis_foto',
-                'path_foto',
-                'keterangan',
-                'created_at',
-                'updated_at',
-            ],
-        ];
-
-        foreach ($requiredColumns as $table => $columns) {
-
-            if (!Schema::hasColumns($table, $columns)) {
-
-                throw new \RuntimeException(
-                    "Struktur tabel {$table} belum kompatibel."
-                );
-            }
-        }
-
-        // Buat profil untuk akun petugas yang belum memilikinya
         $users = DB::table('users as u')
-            ->join('roles as r', 'r.id', '=', 'u.role_id')
+            ->join('roles as r', 'r.id_role', '=', 'u.role_id')
             ->whereRaw('LOWER(r.nama_role) = ?', ['petugas'])
-            ->select(
-                'u.id',
-                'u.name',
-                'u.is_active'
-            )
+            ->select('u.id_user', 'u.name', 'u.is_active')
             ->get();
 
         foreach ($users as $user) {
-
             DB::table('petugas')->insertOrIgnore([
-                'user_id' => $user->id,
+                'user_id' => $user->id_user,
                 'nama_lengkap' => $user->name,
                 'is_active' => $user->is_active,
                 'created_at' => now(),
@@ -206,9 +93,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        throw new \RuntimeException(
-            'Rollback otomatis dinonaktifkan untuk melindungi '
-            . 'data penugasan dan pekerjaan yang sudah tersedia.'
-        );
+        Schema::dropIfExists('dokumentasi_pekerjaan');
+        Schema::dropIfExists('pekerjaan');
+        Schema::dropIfExists('penugasan');
+        Schema::dropIfExists('petugas');
     }
 };

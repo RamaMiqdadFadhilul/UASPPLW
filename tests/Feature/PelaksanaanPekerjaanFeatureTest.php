@@ -71,7 +71,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ], 'id_petugas');
     }
 
     private function createPemesanan(): int
@@ -100,7 +100,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             'status_pemesanan' => 'Siap Dikerjakan',
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ], 'id_pemesanan');
 
         DB::table('pembayaran')->insert([
             'pemesanan_id' => $id,
@@ -132,7 +132,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             'waktu_penugasan' => now(),
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ], 'id_penugasan');
 
         DB::table('pekerjaan')->insert([
             'penugasan_id' => $id,
@@ -148,7 +148,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
     {
         return (int) DB::table('pekerjaan')
             ->where('penugasan_id', $this->penugasanId)
-            ->value('id');
+            ->value('id_pekerjaan');
     }
 
     private function detailUrl(): string
@@ -173,19 +173,19 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
         string $pemesanan
     ): void {
         DB::table('penugasan')
-            ->where('id', $this->penugasanId)
+            ->where('id_penugasan', $this->penugasanId)
             ->update([
                 'status_penugasan' => $penugasan,
             ]);
 
         DB::table('pekerjaan')
-            ->where('id', $this->pekerjaanId())
+            ->where('id_pekerjaan', $this->pekerjaanId())
             ->update([
                 'status_pekerjaan' => $pekerjaan,
             ]);
 
         DB::table('pemesanan')
-            ->where('id', $this->pemesananId)
+            ->where('id_pemesanan', $this->pemesananId)
             ->update([
                 'status_pemesanan' => $pemesanan,
             ]);
@@ -218,7 +218,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
         );
 
         DB::table('pekerjaan')
-            ->where('id', $this->pekerjaanId())
+            ->where('id_pekerjaan', $this->pekerjaanId())
             ->update([
                 'waktu_mulai' => now(),
             ]);
@@ -241,7 +241,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
                 'keterangan' => 'Kondisi awal.',
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ], 'id_dokumentasi_pekerjaan');
     }
 
     private function finishPayload(): array
@@ -291,11 +291,11 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
         );
 
         $ownNumber = DB::table('pemesanan')
-            ->where('id', $this->pemesananId)
+            ->where('id_pemesanan', $this->pemesananId)
             ->value('nomor_pemesanan');
 
         $otherNumber = DB::table('pemesanan')
-            ->where('id', $otherOrder)
+            ->where('id_pemesanan', $otherOrder)
             ->value('nomor_pemesanan');
 
         $this->actingAs($this->petugas)
@@ -331,7 +331,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertNotFound();
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Menunggu Konfirmasi',
         ]);
     }
@@ -339,7 +339,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
     public function test_inactive_worker_profile_is_rejected(): void
     {
         DB::table('petugas')
-            ->where('id', $this->petugasId)
+            ->where('id_petugas', $this->petugasId)
             ->update(['is_active' => false]);
 
         $this->actingAs($this->petugas)
@@ -362,13 +362,13 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Diterima',
         ]);
 
         $this->assertNotNull(
             DB::table('penugasan')
-                ->where('id', $this->penugasanId)
+                ->where('id_penugasan', $this->penugasanId)
                 ->value('waktu_respons')
         );
     }
@@ -383,7 +383,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasErrors('alasan_penolakan');
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Menunggu Konfirmasi',
         ]);
     }
@@ -400,7 +400,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Ditolak',
             'alasan_penolakan' => 'Jadwal tidak memungkinkan.',
         ]);
@@ -419,7 +419,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Diterima',
         ]);
     }
@@ -436,7 +436,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Menunggu Pengerjaan',
         ]);
     }
@@ -457,7 +457,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Menunggu Pengerjaan',
         ]);
     }
@@ -473,17 +473,17 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Menuju Lokasi',
         ]);
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Dalam Pengerjaan',
         ]);
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $this->pemesananId,
+            'id_pemesanan' => $this->pemesananId,
             'status_pemesanan' => 'Dalam Pengerjaan',
         ]);
 
@@ -554,13 +554,13 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Dalam Pengerjaan',
         ]);
 
         $this->assertNotNull(
             DB::table('pekerjaan')
-                ->where('id', $this->pekerjaanId())
+                ->where('id_pekerjaan', $this->pekerjaanId())
                 ->value('waktu_mulai')
         );
 
@@ -593,7 +593,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasErrors('foto');
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Dalam Pengerjaan',
         ]);
     }
@@ -630,18 +630,18 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Selesai',
             'catatan_petugas' => 'Pekerjaan selesai dengan baik.',
         ]);
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Selesai',
         ]);
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $this->pemesananId,
+            'id_pemesanan' => $this->pemesananId,
             'status_pemesanan' => 'Selesai',
         ]);
 
@@ -674,7 +674,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
 
         $this->assertNotNull(
             DB::table('pekerjaan')
-                ->where('id', $this->pekerjaanId())
+                ->where('id_pekerjaan', $this->pekerjaanId())
                 ->value('waktu_selesai')
         );
     }
@@ -695,7 +695,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
         );
 
         DB::table('penugasan')
-            ->where('id', $otherAssignment)
+            ->where('id_penugasan', $otherAssignment)
             ->update([
                 'status_penugasan' => 'Dalam Pengerjaan',
             ]);
@@ -715,17 +715,17 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Selesai',
         ]);
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $otherAssignment,
+            'id_penugasan' => $otherAssignment,
             'status_penugasan' => 'Dalam Pengerjaan',
         ]);
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $this->pemesananId,
+            'id_pemesanan' => $this->pemesananId,
             'status_pemesanan' => 'Dalam Pengerjaan',
         ]);
 
@@ -780,12 +780,12 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $this->pemesananId,
+            'id_pemesanan' => $this->pemesananId,
             'status_pemesanan' => 'Dibatalkan',
         ]);
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Menunggu Pengerjaan',
         ]);
     }
@@ -831,18 +831,18 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
         }
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Dalam Pengerjaan',
             'waktu_selesai' => null,
         ]);
 
         $this->assertDatabaseHas('penugasan', [
-            'id' => $this->penugasanId,
+            'id_penugasan' => $this->penugasanId,
             'status_penugasan' => 'Dalam Pengerjaan',
         ]);
 
         $this->assertDatabaseHas('pemesanan', [
-            'id' => $this->pemesananId,
+            'id_pemesanan' => $this->pemesananId,
             'status_pemesanan' => 'Dalam Pengerjaan',
         ]);
 
@@ -881,7 +881,7 @@ class PelaksanaanPekerjaanFeatureTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertDatabaseHas('pekerjaan', [
-            'id' => $this->pekerjaanId(),
+            'id_pekerjaan' => $this->pekerjaanId(),
             'status_pekerjaan' => 'Menunggu Pengerjaan',
         ]);
     }

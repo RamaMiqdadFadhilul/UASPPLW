@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -10,28 +9,22 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pembayaran', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_pembayaran');
 
-            $table->foreignId('pemesanan_id')
-                ->constrained('pemesanan')
-                ->cascadeOnDelete();
+            $table->unsignedBigInteger('pemesanan_id');
+            $table->foreign('pemesanan_id')->references('id_pemesanan')->on('pemesanan')->cascadeOnDelete();
 
             $table->decimal('nominal', 18, 2);
             $table->string('metode_pembayaran', 50);
             $table->string('bukti_pembayaran');
-            $table->string('status_pembayaran', 30)
-                ->default('Menunggu Verifikasi');
-
+            $table->string('status_pembayaran', 30)->default('Menunggu Verifikasi');
             $table->text('catatan_admin')->nullable();
 
-            $table->foreignId('verified_by')
-                ->nullable()
-                ->constrained('users')
-                ->nullOnDelete();
+            $table->unsignedBigInteger('verified_by')->nullable();
+            $table->foreign('verified_by')->references('id_user')->on('users')->nullOnDelete();
 
             $table->timestamp('waktu_pembayaran')->nullable();
             $table->timestamp('waktu_verifikasi')->nullable();
-
             $table->timestamps();
 
             $table->index(['pemesanan_id', 'status_pembayaran']);

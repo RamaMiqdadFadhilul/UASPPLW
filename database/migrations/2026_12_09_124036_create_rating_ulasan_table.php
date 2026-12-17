@@ -9,12 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('rating_ulasan', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_rating_ulasan');
 
-            $table->foreignId('pemesanan_id')
-                ->unique()
-                ->constrained('pemesanan')
-                ->cascadeOnDelete();
+            $table->unsignedBigInteger('pemesanan_id')->unique();
+            $table->foreign('pemesanan_id')->references('id_pemesanan')->on('pemesanan')->cascadeOnDelete();
 
             $table->unsignedTinyInteger('rating');
             $table->text('ulasan')->nullable();

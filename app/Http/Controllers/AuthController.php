@@ -86,7 +86,7 @@ class AuthController extends Controller
 
         $pelangganRoleId = Role::query()
             ->whereRaw('LOWER(nama_role) = ?', ['pelanggan'])
-            ->value('id');
+            ->value('id_role');
 
         if (! $pelangganRoleId) {
             return back()
@@ -143,7 +143,7 @@ class AuthController extends Controller
 
         $stats = [
             'pelanggan' => DB::table('users as u')
-                ->join('roles as r', 'r.id', '=', 'u.role_id')
+                ->join('roles as r', 'r.id_role', '=', 'u.role_id')
                 ->whereRaw('LOWER(r.nama_role) = ?', ['pelanggan'])
                 ->count(),
 
@@ -173,15 +173,16 @@ class AuthController extends Controller
         ];
 
         $pesananTerbaru = DB::table('pemesanan as p')
-            ->join('users as u', 'u.id', '=', 'p.pelanggan_id')
+            ->join('users as u', 'u.id_user', '=', 'p.pelanggan_id')
             ->select(
-                'p.id',
+                'p.id_pemesanan',
+                'p.id_pemesanan as id',
                 'p.nomor_pemesanan',
                 'p.status_pemesanan',
                 'p.total_tagihan',
                 'u.name as pelanggan'
             )
-            ->orderByDesc('p.id')
+            ->orderByDesc('p.id_pemesanan')
             ->limit(5)
             ->get();
 
@@ -230,14 +231,14 @@ class AuthController extends Controller
             $petugasId = DB::table('petugas')
                 ->where('user_id', $user->id)
                 ->where('is_active', true)
-                ->value('id');
+                ->value('id_petugas');
 
             if ($petugasId) {
 
                 $query = DB::table('penugasan as t')
                     ->join(
                         'pemesanan as p',
-                        'p.id',
+                        'p.id_pemesanan',
                         '=',
                         't.pemesanan_id'
                     )
@@ -245,13 +246,13 @@ class AuthController extends Controller
                         'pekerjaan as j',
                         'j.penugasan_id',
                         '=',
-                        't.id'
+                        't.id_penugasan'
                     )
                     ->where('t.petugas_id', $petugasId);
 
                 $stats = [
                     'total' => (clone $query)
-                        ->count('t.id'),
+                        ->count('t.id_penugasan'),
 
                     'menunggu' => (clone $query)
                         ->where(
